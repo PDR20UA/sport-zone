@@ -13,6 +13,9 @@
 index.html            розмітка сторінки
 assets/css/style.css  стилі, палітра, адаптив
 assets/js/main.js     категорії, товари, кошик, фільтри, оформлення
+assets/img/og-image.png  картинка 1200×630 для прев посилань (Telegram, Viber, Facebook, Google)
+robots.txt            дозвіл індексації + адреса sitemap
+sitemap.xml           перелік сторінок для пошукових систем
 ```
 
 ## Як наповнити каталог
@@ -102,9 +105,21 @@ python -m http.server 8080
 
 Зараз усі абсолютні URL скрізь вказані на `https://pdr20ua.github.io/sport-zone/`, бо
 домен ще не під'єднаний. Щойно `sportpayk.pp.ua` запрацює, треба замінити хост на
-`https://sportpayk.pp.ua` у чотирьох місцях: `robots.txt` (рядок Sitemap), `sitemap.xml`
-(`<loc>`), `index.html` (`rel=canonical` і `og:url`). Далі — зареєструвати сайт у
-Google Search Console і натиснути «Запит на індексування».
+`https://sportpayk.pp.ua` у таких місцях: `robots.txt` (рядок Sitemap), `sitemap.xml`
+(`<loc>`), `index.html` (`rel=canonical`, `og:url`, `og:image`, `twitter:image`).
+Картинку для прев'ю `og:image` по відносному шляху пошукові системи не беруть — лише за
+повним адресом. Далі — зареєструвати сайт у Google Search Console і натиснути
+«Запит на індексування».
+
+Якщо знадобиться переробити `og-image.png`: фон — `sportpayk` (1792×1024, без тексту),
+текст накладається HTML-розміткою, а знімається headless Chrome:
+
+```bash
+chrome --headless=new --window-size=1200,630 --virtual-time-budget=10000 \
+  --screenshot=assets/img/og-image.png path/to/og.html
+```
+
+Так кирилиця лишається рівною, бо нейросітки текст на зображенні псують.
 
 Поки `PRODUCTS` порожній, індексувати практично нічого: Google бачить текст розмітки, а
  картки товарів генеруються з даних у `assets/js/main.js`. Реальний пошуковий трафік
