@@ -3,7 +3,8 @@
 
   const $ = (id) => document.getElementById(id);
   const statusNames = { new: 'Нове', processing: 'В роботі', done: 'Виконано', cancelled: 'Скасовано' };
-  const state = { token: '', orders: [], loaded: false, filter: 'all', query: '', selectedId: null, epoch: 0, listVersion: 0, controllers: new Set(), expiryTimer: null, saving: false, needsRefresh: false, scrollY: 0 };
+  const SESSION_KEY = 'sportpayok-owner-session';
+  const state = { token: '', refreshToken: '', email: '', orders: [], loaded: false, filter: 'all', query: '', selectedId: null, epoch: 0, listVersion: 0, controllers: new Set(), expiryTimer: null, saving: false, needsRefresh: false, scrollY: 0 };
 
   function getConfig() {
     const config = window.SPORTPAYK_CONFIG;
@@ -30,14 +31,103 @@
   // Публічного ключа немає в репозиторії: його віддає функція, але лише коли
   // прийом замовлень уже налаштований на боці Supabase. Тож кабінет вмикається
   // сам, щойно власник додасть секрет, — без правки коду й без перезавантаження.
+  function readStoredSession() {
+    try {
+      const data = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (!data || typeof data.access_token !== 'string' || !data.access_token) return null;
+      if (typeof data.refresh_token !== 'string' || !data.refresh_token) return null;
+      if (!Number.isFinite(data.expires_at)) return null;
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function storeSession(expiresAt) {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        access_token: state.token, refresh_token: state.refreshToken, expires_at: expiresAt, email: state.email
+      }));
+    } catch (_) {
+      // Приватний режим браузера: без збереженого входу кабінет лишається робочим.
+    }
+  }
+
+  function forgetSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+  }
+
+  function scheduleExpiry(expiresAt) {
+    clearTimeout(state.expiryTimer);
+    state.expiryTimer = setTimeout(() => {
+      if (!state.token) return;
+      renewSession().then((renewed) => { if (!renewed && state.token) expireSession(); });
+    }, Math.max(Math.min(expiresAt - Date.now(), 2147483647), 0) + 4000);
+  }
+
+  function beginSession(session, remember) {
+    state.token = session.access_token;
+    state.refreshToken = typeof session.refresh_token === 'string' && session.refresh_token ? session.refresh_token : '';
+    const ttl = Number.isFinite(session.expires_in) && session.expires_in > 0 ? session.expires_in * 1000 : 3600000;
+    const expiresAt = Date.now() + ttl;
+    if (remember && state.refreshToken) storeSession(expiresAt); else forgetSession();
+    scheduleExpiry(expiresAt);
+  }
+
+  async function renewSession() {
+    if (!config || !config.key || !state.refreshToken) return false;
+    const epoch = state.epoch;
+    try {
+      const response = await trackedFetch(`${config.url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: config.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: state.refreshToken })
+      }, epoch);
+      if (!response.ok) return false;
+      const session = await response.json();
+      if (epoch !== state.epoch || !session || typeof session.access_token !== 'string' || !session.access_token) return false;
+      beginSession(session, true);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function restoreSession() {
+    const stored = readStoredSession();
+    if (!stored) return false;
+    state.refreshToken = stored.refresh_token;
+    state.email = typeof stored.email === 'string' ? stored.email : '';
+    if (state.email) $('email').value = state.email;
+    const alive = stored.expires_at > Date.now() + 30000;
+    if (alive) {
+      state.token = stored.access_token;
+      scheduleExpiry(stored.expires_at);
+    }
+    if (alive || await renewSession()) return true;
+    state.token = '';
+    state.refreshToken = '';
+    forgetSession();
+    return false;
+  }
+
+  async function enableCabinet() {
+    $('login-notice').hidden = true;
+    $('login-submit').disabled = false;
+    if (!await restoreSession()) return;
+    setView('dashboard');
+    loadOrders();
+    $('dashboard-title').setAttribute('tabindex', '-1');
+    $('dashboard-title').focus({ preventScroll: true });
+  }
+
   function requestKey() {
     fetch(`${config.url}/functions/v1/submit-order`, { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
       .then((response) => response.ok ? response.json() : null)
       .then((body) => {
         if (body && typeof body.publishableKey === 'string' && body.publishableKey) {
           config.key = body.publishableKey;
-          $('login-notice').hidden = true;
-          $('login-submit').disabled = false;
+          enableCabinet();
         } else {
           showLoginBlocked('Сервер замовлень ще не налаштований. Виконайте три кроки з README.md, потім натисніть тут, щоб оновити.');
         }
@@ -45,9 +135,12 @@
       .catch(() => showLoginBlocked('Сервер замовлень ще не налаштований або недоступний. Виконайте три кроки з README.md, потім натисніть тут, щоб оновити.'));
   }
 
-  if (config && !config.key) {
-    requestKey();
-    $('login-notice').addEventListener('click', requestKey);
+  if (config) {
+    if (config.key) enableCabinet();
+    else {
+      requestKey();
+      $('login-notice').addEventListener('click', requestKey);
+    }
   }
 
   function showLoginBlocked(message) {
@@ -111,6 +204,9 @@
     clearTimeout(state.expiryTimer);
     state.expiryTimer = null;
     state.token = '';
+    state.refreshToken = '';
+    state.email = '';
+    forgetSession();
     state.orders = [];
     state.loaded = false;
     state.filter = 'all';
@@ -136,6 +232,7 @@
     $('status-submit').firstElementChild.textContent = 'Зберегти статус';
     $('login-notice').textContent = message || '';
     $('login-notice').hidden = !message;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     setView('login');
   }
 
@@ -159,13 +256,16 @@
     }
   }
 
-  async function authorizedFetch(path, options = {}) {
+  async function authorizedFetch(path, options = {}, allowRenew = true) {
     const epoch = state.epoch;
     const token = state.token;
     const response = await trackedFetch(config.url + path, {
       ...options,
       headers: { apikey: config.key, Authorization: `Bearer ${token}`, ...options.headers }
     }, epoch);
+    if ((response.status === 401 || response.status === 403) && allowRenew && state.refreshToken && await renewSession()) {
+      return authorizedFetch(path, options, false);
+    }
     if (response.status === 401 || response.status === 403) {
       expireSession();
       throw new SessionEnded();
@@ -428,6 +528,16 @@
     $('copy-shipment').disabled = false;
   }
 
+  function showDashboard() {
+    state.selectedId = null;
+    for (const id of ['customer-fields', 'delivery-fields', 'detail-items']) $(id).replaceChildren();
+    for (const id of ['detail-id', 'detail-date', 'detail-comment', 'items-count', 'detail-badge', 'status-message']) $(id).textContent = '';
+    resetQuickActions();
+    setView('dashboard');
+    if (state.needsRefresh) loadOrders(); else window.scrollTo(0, state.scrollY);
+    $('dashboard-title').focus({ preventScroll: true });
+  }
+
   function openDetail(id) {
     const order = state.orders.find((row) => String(row.id) === id);
     if (!order || !state.token) return;
@@ -435,6 +545,7 @@
     state.scrollY = window.scrollY;
     renderDetail(order);
     setView('detail');
+    history.pushState({ view: 'detail' }, '', `#order-${encodeURIComponent(id)}`);
     window.scrollTo(0, 0);
     $('detail-title').setAttribute('tabindex', '-1');
     $('detail-title').focus({ preventScroll: true });
@@ -463,12 +574,10 @@
       const session = await response.json();
       if (epoch !== state.epoch) return;
       if (!session || typeof session.access_token !== 'string' || !session.access_token) throw new Error('server');
-      state.token = session.access_token;
+      state.email = email;
+      beginSession(session, $('remember').checked);
       $('email').value = '';
       resetPassword();
-      if (Number.isFinite(session.expires_in) && session.expires_in > 0) {
-        state.expiryTimer = setTimeout(() => { if (epoch === state.epoch && state.token) expireSession(); }, Math.min(session.expires_in * 1000, 2147483647));
-      }
       setView('dashboard');
       loadOrders();
       $('dashboard-title').setAttribute('tabindex', '-1');
@@ -552,14 +661,9 @@
 
   $('back').addEventListener('click', () => {
     if (state.saving) return;
-    state.selectedId = null;
-    for (const id of ['customer-fields', 'delivery-fields', 'detail-items']) $(id).replaceChildren();
-    for (const id of ['detail-id', 'detail-date', 'detail-comment', 'items-count', 'detail-badge', 'status-message']) $(id).textContent = '';
-    setView('dashboard');
-    resetQuickActions();
-    if (state.needsRefresh) loadOrders(); else window.scrollTo(0, state.scrollY);
-    $('dashboard-title').focus({ preventScroll: true });
+    history.back();
   });
+  window.addEventListener('popstate', () => { if (state.selectedId) showDashboard(); });
 
   $('status-form').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -603,6 +707,52 @@
         $('status-submit').firstElementChild.textContent = 'Зберегти статус';
       }
     }
+  });
+
+  // Ярлик із головного екрана може відкрити одразу потрібний фільтр статусу.
+  const startFilter = new URLSearchParams(location.search).get('filter');
+  if (startFilter === 'all' || Object.prototype.hasOwnProperty.call(statusNames, startFilter)) state.filter = startFilter;
+  if (startFilter) history.replaceState(null, '', location.pathname + location.hash);
+
+  let netTimer = null;
+  function showNet(message, offline) {
+    const banner = $('net-banner');
+    banner.textContent = message;
+    banner.classList.toggle('net-off', offline);
+    banner.hidden = false;
+    clearTimeout(netTimer);
+    netTimer = setTimeout(() => { banner.hidden = true; }, offline ? 7000 : 3200);
+  }
+  window.addEventListener('offline', () => showNet('Немає з’єднання — список не оновиться.', true));
+  window.addEventListener('online', () => {
+    showNet('З’єднання відновлено.', false);
+    if (state.token && !$('dashboard-view').hidden) loadOrders();
+  });
+
+  let deferredInstall = null;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!isStandalone) {
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !window.chrome) {
+      $('install-card').hidden = false;
+      $('install-button').hidden = true;
+      $('install-hint').textContent = 'У Safari: кнопка «Поділитися» внизу → «На головний екран».';
+    }
+  }
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstall = event;
+    if (!isStandalone) $('install-card').hidden = false;
+  });
+  $('install-button').addEventListener('click', async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    const choice = await deferredInstall.userChoice.catch(() => ({ outcome: 'dismissed' }));
+    if (choice && choice.outcome === 'accepted') $('install-card').hidden = true;
+    deferredInstall = null;
+  });
+  window.addEventListener('appinstalled', () => {
+    $('install-card').hidden = true;
+    deferredInstall = null;
   });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))) {

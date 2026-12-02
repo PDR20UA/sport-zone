@@ -8,6 +8,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="СпортПайок">
   <title>Кабінет власника — СпортПайок</title>
@@ -59,6 +60,7 @@
             <input id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="name@example.com" required>
             <label for="password">Пароль</label>
             <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Введіть пароль" required><button type="button" id="toggle-password" class="password-toggle" aria-label="Показати пароль" aria-pressed="false">Показати</button></div>
+            <label class="remember-row" for="remember"><input type="checkbox" id="remember" checked><span class="remember-box" aria-hidden="true"></span><span>Залишатися в системі на цьому телефоні</span></label>
             <button class="button button-primary button-full" id="login-submit" type="submit"><span>Увійти</span><span aria-hidden="true">↗</span></button>
           </form>
           <div class="login-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.7 7.8 7 10 4.3-2.2 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Дані доступні лише після входу. Доступ визначається налаштуваннями сервера.</span></div>
@@ -71,6 +73,10 @@
           <button class="button button-outline refresh-button" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 9a7 7 0 0 1 12-2l2.3 5M4 12l2.3 5a7 7 0 0 0 12-2"/></svg>Оновити</button>
         </div>
         <div class="manual-hint"><span class="manual-dot" aria-hidden="true"></span> Оновлення вручну · без сповіщень</div>
+        <div class="install-card" id="install-card" hidden>
+          <div class="install-copy"><strong>Кабінет як програма на телефоні</strong><small id="install-hint">Встановіть на головний екран — відкриватиметься без адресного рядка, окремою іконкою.</small></div>
+          <button class="button button-outline install-button" id="install-button" type="button">Встановити</button>
+        </div>
         <div id="summary" hidden>
           <div class="stats-grid">
             <div class="stat"><span class="stat-label">УСЬОГО</span><strong id="stat-all">0</strong><span class="stat-caption">завантажено</span></div>
@@ -117,6 +123,7 @@
         </div>
       </section>
     </main>
+    <div class="net-banner" id="net-banner" role="status" aria-live="polite" hidden></div>
     <footer class="footer wrap"><span>СПОРТ<span>ПАЙОК</span> <i></i> КАБІНЕТ ВЛАСНИКА</span><span>Керуйте замовленнями зручно.</span></footer>
   </div>
   <noscript><div class="noscript">Для роботи кабінету увімкніть JavaScript.</div></noscript>

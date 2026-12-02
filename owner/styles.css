@@ -216,3 +216,20 @@ input:focus, select:focus { border-color: var(--orange); outline: 2px solid rgba
 .action-state { margin-top: 10px; color: var(--orange); font-size: 12px; line-height: 1.5; }
 .copy-box { display: block; width: 100%; min-height: 190px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #101116; color: #d9d8d7; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; overflow: auto; }
 .field-link { color: var(--orange); text-decoration: none; border-bottom: 1px dashed rgba(255,107,44,.55); }
+
+/* ---- Вхід «запам’ятати пристрій», встановлення та стан мережі ---- */
+.remember-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; color: #c6c7cd; font-size: 12px; font-weight: 650; cursor: pointer; }
+.remember-row input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.remember-box { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid rgba(255,255,255,.24); border-radius: 6px; background: #101116; }
+.remember-box::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #1b100b; border-bottom: 2px solid #1b100b; transform: rotate(-45deg) translateY(-1px); opacity: 0; }
+.remember-row input:checked + .remember-box { background: var(--orange); border-color: var(--orange); }
+.remember-row input:checked + .remember-box::after { opacity: 1; }
+.remember-row input:focus-visible + .remember-box { outline: 2px solid var(--orange); outline-offset: 3px; }
+.install-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; padding: 14px 16px; border: 1px solid rgba(255,107,44,.28); border-radius: 14px; background: var(--orange-soft); }
+.install-copy { display: flex; flex: 1 1 230px; flex-direction: column; gap: 3px; }
+.install-copy strong { font-size: 13px; letter-spacing: -.01em; }
+.install-copy small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.install-button { flex: none; min-height: 42px; font-size: 12px; }
+.net-banner { position: fixed; z-index: 9; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; background: #23262e; box-shadow: 0 14px 34px rgba(0,0,0,.42); font-size: 12px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.net-banner.net-off { border-color: rgba(255,107,44,.55); color: #ffbb95; }
+@media (max-width: 480px) { .install-card { padding: 13px 14px; } .install-button { width: 100%; } }
