@@ -221,11 +221,9 @@
     status.className = 'form__status';
     status.textContent = '';
 
-    const bad = Object.keys(checks)
-      .map(id => form.elements[id])
-      .filter(el => el && !checks[el.name](el.value, el));
-
-    bad.forEach(el => setError(el, true));
+    const fields = Object.keys(checks).map(id => form.elements[id]).filter(Boolean);
+    const bad = fields.filter(el => !checks[el.name](el.value, el));
+    fields.forEach(el => setError(el, bad.includes(el)));
 
     if (bad.length) {
       status.textContent = `Проверьте поля: ${bad.length}`;
@@ -245,6 +243,7 @@
       status.textContent = `${name}, заявка принята! Направление «${dir}». Перезвоним на ${form.elements.phone.value} в течение рабочего дня.`;
       status.classList.add('is-ok');
       form.reset();
+      $$('.is-invalid', form).forEach(el => el.classList.remove('is-invalid'));
       btn.disabled = false;
       btn.textContent = 'Отправить заявку';
     }, 800);
