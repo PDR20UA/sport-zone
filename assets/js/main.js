@@ -482,9 +482,12 @@
       return url.protocol === 'https:' && !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash ? url.origin : '';
     } catch { return ''; }
   })();
-  const ordersEnabled = config.ordersEnabled === true && !!supabaseUrl;
-  const captchaEnabled = !!ordersEnabled &&
-    typeof config.turnstileSiteKey === 'string' && !!config.turnstileSiteKey.trim();
+  const siteWantsOrders = config.ordersEnabled === true && !!supabaseUrl;
+  const siteCaptchaKey = typeof config.turnstileSiteKey === 'string' ? config.turnstileSiteKey.trim() : '';
+  let serverReady = false;
+  let serverCaptcha = false;
+  const ordersEnabled = () => serverReady && (!serverCaptcha || !!siteCaptchaKey);
+  const captchaEnabled = () => serverReady && serverCaptcha && !!siteCaptchaKey;
   let sending = false;
   let captchaId = null;
   let captchaToken = '';
@@ -492,16 +495,32 @@
   let previousOrder = '';
   let previousRequestId = '';
 
-  if (ordersEnabled) {
+  function applyLiveMode() {
     $('#heroLead').textContent = 'Оберіть товари та надішліть замовлення. Ціну та наявність буде підтверджено окремо. Запит на консультацію поки не підключено.';
     $('#orderFaq').textContent = 'Так, замовлення можна надіслати через кошик. Ціну та наявність буде підтверджено окремо.';
     $('#privacyFaq').textContent = 'Дані з форми замовлення передаються продавцю для оформлення доставки. Форма запиту на консультацію поки демонстраційна.';
     $('#deliveryConfirmation').textContent = 'Після отримання замовлення продавець підтвердить наявність, ціну та умови відправлення.';
     $('#paymentExplanation').textContent = 'Обраний спосіб оплати узгоджується з продавцем. Оплата на сайті не проводиться.';
     $('#checkoutNote').textContent = 'Надішліть дані для доставки. Ціну та наявність продавець підтвердить окремо.';
-    $('#checkoutCaptcha').hidden = !captchaEnabled;
+    $('#checkoutCaptcha').hidden = !captchaEnabled();
     checkoutBtn.textContent = 'Надіслати замовлення';
   }
+
+  // Готовність серверу визначається ним самим: функція відповідає 200 лише коли
+  // у ній налаштовано адресу магазину. До того кошик чесно лишається демонстрацією.
+  function probeOrders() {
+    if (!siteWantsOrders || serverReady) return;
+    fetch(`${supabaseUrl}/functions/v1/submit-order`, { method: 'GET', cache: 'no-store', credentials: 'omit' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((body) => {
+        if (!body || typeof body.captchaEnabled !== 'boolean') return;
+        serverReady = true;
+        serverCaptcha = body.captchaEnabled;
+        applyLiveMode();
+      })
+      .catch(() => {});
+  }
+  probeOrders();
 
   function loadCaptcha() {
     if (captchaLoader) return captchaLoader;
@@ -517,7 +536,7 @@
   }
 
   async function prepareCaptcha() {
-    if (!captchaEnabled) return;
+    if (!captchaEnabled()) return;
     captchaToken = '';
     try {
       const turnstile = await loadCaptcha();
@@ -555,6 +574,7 @@
     checkoutBtn.disabled = false;
     lock(true);
     $('#lastName').focus();
+    probeOrders();
     prepareCaptcha();
   };
   const closeCheckout = () => {
@@ -638,7 +658,7 @@
       return;
     }
 
-    if (!ordersEnabled) {
+    if (!ordersEnabled()) {
       cStatus.textContent = 'Це демонстрація: замовлення не надіслано. Кошик збережено у вашому браузері.';
       cStatus.classList.add('is-err');
       return;
@@ -653,7 +673,7 @@
       cStatus.classList.add('is-err');
       return;
     }
-    if (captchaEnabled && !captchaToken) {
+    if (captchaEnabled() && !captchaToken) {
       cStatus.textContent = 'Завершіть перевірку перед надсиланням.';
       cStatus.classList.add('is-err');
       return;

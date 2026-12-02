@@ -1,7 +1,6 @@
 -- Apply once to a new Supabase database. No owner is configured by this script.
--- Disable Supabase Auth sign-ups, create the one owner explicitly, then run as
--- an administrative SQL role:
---   INSERT INTO private.order_owner (owner_id) VALUES ('<auth-user-uuid>');
+-- Disable Supabase Auth sign-ups, create the one owner explicitly, then run
+-- supabase/setup-owner.sql to bind that account here.
 -- Only the configured owner may read orders or update their status.
 
 BEGIN;
