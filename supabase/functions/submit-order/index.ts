@@ -57,6 +57,22 @@ function shopOrigin(): string {
   return value;
 }
 
+function firstKey(...names: string[]): string {
+  for (const name of names) {
+    const value = optionalEnv(name);
+    if (value === "") continue;
+    if (!value.startsWith("{")) return value;
+    // SUPABASE_SECRET_KEYS and SUPABASE_PUBLISHABLE_KEYS hold a JSON object keyed by name.
+    let parsed: unknown;
+    try { parsed = JSON.parse(value); } catch { continue; }
+    if (typeof parsed !== "object" || parsed === null) continue;
+    for (const candidate of Object.values(parsed)) {
+      if (typeof candidate === "string" && candidate !== "") return candidate;
+    }
+  }
+  return "";
+}
+
 function loadConfig(): Config {
   const supabaseUrl = env("SUPABASE_URL");
   const url = new URL(supabaseUrl);
@@ -65,9 +81,10 @@ function loadConfig(): Config {
     !(url.protocol === "https:" || (url.protocol === "http:" && url.hostname === "localhost"))
   ) throw new Error("Invalid configuration");
 
-  // New projects inject the sb_secret_ key under a different name than the legacy service role key.
-  const serviceKey = optionalEnv("SUPABASE_SERVICE_ROLE_KEY") || optionalEnv("SUPABASE_SECRET_KEY");
-  const publishableKey = optionalEnv("SUPABASE_PUBLISHABLE_KEY") || optionalEnv("SUPABASE_ANON_KEY");
+  // Supabase is moving from the legacy anon/service_role pair to publishable/secret keys,
+  // and injects both generations; prefer the legacy names and fall back to the JSON pairs.
+  const serviceKey = firstKey("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const publishableKey = firstKey("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEYS");
   if (!serviceKey) throw new Error("Invalid configuration");
 
   const turnstileHostname = optionalEnv("TURNSTILE_HOSTNAME");
