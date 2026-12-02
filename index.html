@@ -3,11 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NutriSport — каталог спортивного харчування</title>
-<meta name="description" content="Каталог спортивного харчування: протеїни, гейнери, амінокислоти, креатин, вітаміни, здорова їжа та напої. Підбір під вашу мету, зберігання у список, запит на наявність.">
-<meta property="og:title" content="NutriSport — каталог спортивного харчування">
-<meta property="og:description" content="Протеїни, амінокислоти, вітаміни та здорова їжа від перевірених виробників.">
-<meta property="og:type" content="website">
+<title>Каталог спортивного харчування</title>
+<meta name="description" content="Каталог спортивного харчування з доставкою Новою Поштою: фільтри, пошук, кошик та оформлення замовлення.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6b2c'/%3E%3Cpath d='M8 22V10h3l5 7V10h3v12h-3l-5-7v7H8Z' fill='%2312100f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,33 +17,33 @@
 
 <div class="topbar">
   <div class="container topbar__inner">
-    <p>Оригінальна продукція · Безкоштовна доставка по Україні · Відправка в день замовлення</p>
+    <p>Доставка по Україні · Оригінальна продукція · Відправка після підтвердження замовлення</p>
     <a href="#zapyt">Зв'язатися з нами</a>
   </div>
 </div>
 
 <header class="header" id="header">
   <div class="container header__inner">
-    <a href="#hero" class="logo" aria-label="NutriSport — на головну">
+    <a href="#hero" class="logo" aria-label="На головну">
       <span class="logo__mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V8l6 6 6-6v12"/><path d="M4 4h16"/></svg>
       </span>
-      <span class="logo__text">NUTRI<b>SPORT</b></span>
+      <span class="logo__text" id="brandName">NUTRI<b>SPORT</b></span>
     </a>
 
     <form class="search" id="searchForm" role="search">
       <label class="visually-hidden" for="search">Пошук по каталогу</label>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="search" type="search" placeholder="Пошук: ізолят, креатин, батончики…" autocomplete="off">
+      <input id="search" type="search" placeholder="Пошук по каталогу…" autocomplete="off">
       <button type="button" class="search__clear" id="searchClear" aria-label="Очистити пошук" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </form>
 
     <div class="header__actions">
-      <button class="icon-btn" id="openList" aria-label="Відкрити мій список">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20s-7-4.4-7-9.4A4 4 0 0 1 12 8a4 4 0 0 1 7 2.6c0 5-7 9.4-7 9.4Z"/></svg>
-        <span class="icon-btn__count" id="listCount">0</span>
+      <button class="icon-btn" id="openCart" aria-label="Відкрити кошик">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16l-1.6 11H5.6L4 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="icon-btn__count" id="cartCount">0</span>
       </button>
       <a href="#zapyt" class="btn btn--primary header__cta">Запит на підбір</a>
       <button class="burger" id="burger" aria-expanded="false" aria-controls="catnav" aria-label="Відкрити меню">
@@ -55,18 +52,8 @@
     </div>
   </div>
 
-  <nav class="catnav" id="catnav" aria-label="Категорії каталогу">
-    <div class="catnav__inner">
-      <button data-cat="Протеїни">Протеїни</button>
-      <button data-cat="Гейнери">Гейнери</button>
-      <button data-cat="Амінокислоти">Амінокислоти</button>
-      <button data-cat="Креатин">Креатин</button>
-      <button data-cat="Вітаміни">Вітаміни та мінерали</button>
-      <button data-cat="Здорова їжа">Здорова їжа</button>
-      <button data-cat="Напої">Напої</button>
-      <button data-cat="Схуднення">Схуднення</button>
-      <button data-cat="Аксесуари">Аксесуари</button>
-    </div>
+  <nav class="catnav" id="catnav" aria-label="Категорії каталогу" hidden>
+    <div class="catnav__inner" id="catnavInner"></div>
   </nav>
 </header>
 
@@ -81,27 +68,19 @@
     </div>
     <div class="container hero__inner">
       <div class="hero__copy">
-        <p class="eyebrow reveal">Каталог · 20 позицій · 9 брендів</p>
+        <p class="eyebrow reveal">Каталог спортивного харчування</p>
         <h1 class="hero__title reveal">
           Спортивне<br>
           <span class="accent-word">харчування</span> під<br>
           вашу мету
         </h1>
         <p class="hero__lead reveal">
-          Протеїни, амінокислоти, креатин, вітаміни та здорова їжа від перевірених виробників.
-          Додайте позиції у список — підкажемо наявність, смаки та сумісність, допоможемо зібрати курс.
+          Оберіть позиції у каталозі, додайте їх у кошик і оформіть доставку Новою Поштою —
+          відділенням, поштоматом або адресно. Якщо вагаєтеся зі складом, надішліть запит на підбір.
         </p>
         <div class="hero__actions reveal">
           <a href="#catalog" class="btn btn--primary btn--lg">Перейти до каталогу</a>
-          <a href="#meta" class="btn btn--ghost btn--lg">Підбір за метою</a>
-        </div>
-        <div class="hero__chips reveal">
-          <span class="hero__chips-label">Популярне:</span>
-          <button class="chip" data-q="ізолят">ізолят</button>
-          <button class="chip" data-q="креатин">креатин</button>
-          <button class="chip" data-q="батончик">батончики</button>
-          <button class="chip" data-q="предтрен">предтрен</button>
-          <button class="chip" data-q="без цукру">без цукру</button>
+          <a href="#zapyt" class="btn btn--ghost btn--lg">Запит на підбір</a>
         </div>
       </div>
 
@@ -112,60 +91,16 @@
   </section>
 
   <!-- CATEGORY TILES -->
-  <section class="section" id="kategoriyi">
+  <section class="section" id="kategoriyi" hidden>
     <div class="container">
       <nav class="breadcrumbs" aria-label="Сторінка">
-        <a href="#hero">Головна</a><span>/</span><a href="#kategoriyi">Каталог</a><span>/</span><span aria-current="page">Спортивне харчування</span>
+        <a href="#hero">Головна</a><span>/</span><span aria-current="page">Каталог</span>
       </nav>
-
       <header class="section__head">
         <h2 class="section__title">Категорії</h2>
-        <p class="section__lead">
-          Спортивне харчування — це не лише порошки для набору маси. Це зручний спосіб добрати білок,
-          енергію, мікроелементи та перекуси під конкретний графік тренувань. Оберіть категорію,
-          відфільтруйте за формою, смаком і фасуванням — решту підкажемо.
-        </p>
+        <p class="section__lead">Оберіть категорію — каталог одразу відфільтрується за нею.</p>
       </header>
-
       <div class="tiles" id="tiles"></div>
-    </div>
-  </section>
-
-  <!-- GOALS -->
-  <section class="section section--alt" id="meta">
-    <div class="container">
-      <header class="section__head">
-        <p class="eyebrow">Підбір</p>
-        <h2 class="section__title">З чого почати</h2>
-        <p class="section__lead">Оберіть ціль — каталог одразу відфільтрується під неї.</p>
-      </header>
-
-      <div class="goals">
-        <button class="goal reveal" data-goal="mass">
-          <span class="goal__num">01</span>
-          <h3>Набір маси</h3>
-          <p>Протеїн із швидким засвоєнням, гейнер та креатин — базовий набір для росту.</p>
-          <span class="goal__go">Показати позиції →</span>
-        </button>
-        <button class="goal reveal" data-goal="cut">
-          <span class="goal__num">02</span>
-          <h3>Схуднення</h3>
-          <p>Термогеніки, L-карнітин та ізольовані протеїни без зайвих вуглеводів.</p>
-          <span class="goal__go">Показати позиції →</span>
-        </button>
-        <button class="goal reveal" data-goal="end">
-          <span class="goal__num">03</span>
-          <h3>Витривалість</h3>
-          <p>Предтрен, ізотоніки та вуглеводні гелі для тривалих навантажень.</p>
-          <span class="goal__go">Показати позиції →</span>
-        </button>
-        <button class="goal reveal" data-goal="rec">
-          <span class="goal__num">04</span>
-          <h3>Відновлення</h3>
-          <p>Амінокислоти, глутамін, колаген та омега-3 для суглобів і сну.</p>
-          <span class="goal__go">Показати позиції →</span>
-        </button>
-      </div>
     </div>
   </section>
 
@@ -177,51 +112,32 @@
           <p class="eyebrow">Каталог</p>
           <h2 class="section__title" id="catalogTitle">Усі позиції</h2>
         </div>
-        <p class="section__lead section__lead--inline" id="resultNote">Показано 20 із 20 позицій.</p>
+        <p class="section__lead section__lead--inline" id="resultNote"></p>
       </header>
 
-      <div class="catalog">
+      <div class="catalog" id="catalogLayout">
         <aside class="filters" id="filters" aria-label="Фільтри каталогу">
           <div class="filters__head">
             <h3>Фільтр</h3>
             <button class="link-btn" id="resetFilters">Скинути все</button>
           </div>
 
-          <div class="filter-group" data-group="category">
-            <h4>Категорія</h4>
-            <div class="filter-options" id="optCategory"></div>
-          </div>
+          <div class="filter-group" data-group="category" hidden><h4>Категорія</h4><div class="filter-options" id="optCategory"></div></div>
+          <div class="filter-group" data-group="form" hidden><h4>Форма випуску</h4><div class="filter-options" id="optForm"></div></div>
+          <div class="filter-group" data-group="flavor" hidden><h4>Смак</h4><div class="filter-options" id="optFlavor"></div></div>
+          <div class="filter-group" data-group="brand" hidden><h4>Виробник</h4><div class="filter-options" id="optBrand"></div></div>
+          <div class="filter-group" data-group="size" hidden><h4>Фасування</h4><div class="filter-options" id="optSize"></div></div>
+          <div class="filter-group" data-group="stock" hidden><h4>Наявність</h4><div class="filter-options" id="optStock"></div></div>
 
-          <div class="filter-group" data-group="form">
-            <h4>Форма випуску</h4>
-            <div class="filter-options" id="optForm"></div>
-          </div>
-
-          <div class="filter-group" data-group="flavor">
-            <h4>Смак</h4>
-            <div class="filter-options" id="optFlavor"></div>
-          </div>
-
-          <div class="filter-group" data-group="brand">
-            <h4>Бренд</h4>
-            <div class="filter-options" id="optBrand"></div>
-          </div>
-
-          <div class="filter-group" data-group="size">
-            <h4>Фасування</h4>
-            <div class="filter-options" id="optSize"></div>
-          </div>
-
-          <div class="filter-group" data-group="stock">
-            <h4>Наявність</h4>
-            <div class="filter-options" id="optStock"></div>
-          </div>
+          <p class="filters__note" id="filtersNote" hidden>
+            Фільтри з'являться автоматично, коли в каталозі будуть позиції.
+          </p>
 
           <button class="btn btn--primary filters__apply" id="applyFilters">Показати продукти</button>
         </aside>
 
         <div class="catalog__main">
-          <div class="toolbar">
+          <div class="toolbar" id="toolbar">
             <button class="btn btn--outline toolbar__filters" id="toggleFilters" aria-expanded="false" aria-controls="filters">
               Показати фільтри
             </button>
@@ -229,11 +145,9 @@
             <div class="toolbar__sort">
               <label for="sort">Сортування</label>
               <select id="sort">
-                <option value="popular">Найпопулярніші</option>
-                <option value="new">Спершу новинки</option>
-                <option value="rating">За рейтингом</option>
-                <option value="reviews">За кількістю відгуків</option>
+                <option value="new">Спершу додані</option>
                 <option value="name">За назвою (А–Я)</option>
+                <option value="stock">Спершу в наявності</option>
               </select>
             </div>
           </div>
@@ -250,75 +164,54 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- BENEFITS -->
-  <section class="section section--alt" id="peredagi">
-    <div class="container">
-      <div class="benefits">
-        <article class="benefit reveal">
-          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17.5" cy="17" r="1.8"/></svg></span>
-          <h3>Доставка по Україні</h3>
-          <p>Відправлення в день замовлення до 15:00. Нова Пошта, Укрпошта, самовивіз у Львові.</p>
-        </article>
-        <article class="benefit reveal">
-          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 7.8-7 10-4-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <h3>Оригінал від виробника</h3>
-          <p>Кожна партія з захисним кодом. Надсилаємо фото етикетки та сертифікат якості на запит.</p>
-        </article>
-        <article class="benefit reveal">
-          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
-          <h3>Підбір спеціалістом</h3>
-          <p>Дитренер і технолог спортивного харчування підкажуть дозування та сумісність позицій.</p>
-        </article>
-        <article class="benefit reveal">
-          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 4 4-4 4" transform="translate(0,-6)"/></svg></span>
-          <h3>Список замість кошика</h3>
-          <p>Зберігайте цікаві позиції у список і надсилайте його нам — так простіше порахувати курс.</p>
-        </article>
+      <div class="placeholder" id="placeholder" hidden>
+        <h3>Каталог поки що порожній</h3>
+        <p>
+          Позиції додаються в одному місці — у масиві <code>PRODUCTS</code> у файлі
+          <code>assets/js/main.js</code>. Щойно там з'явиться перший товар, картки, фільтри,
+          категорії та пошук запрацюють автоматично, без правки розмітки.
+        </p>
+        <a href="#zapyt" class="btn btn--outline">Поки що надіслати запит</a>
       </div>
     </div>
   </section>
 
-  <!-- BRANDS -->
-  <div class="marquee" aria-label="Бренди каталогу">
-    <div class="marquee__track">
-      <span>KINETIX</span><i>●</i><span>IRONCORE</span><i>●</i><span>VOLTRA</span><i>●</i><span>NORDLAB</span><i>●</i><span>PRIMA</span><i>●</i><span>HELIOS</span><i>●</i><span>BALTIC</span><i>●</i><span>TERRA</span><i>●</i><span>GRANUM</span><i>●</i>
-      <span>KINETIX</span><i>●</i><span>IRONCORE</span><i>●</i><span>VOLTRA</span><i>●</i><span>NORDLAB</span><i>●</i><span>PRIMA</span><i>●</i><span>HELIOS</span><i>●</i><span>BALTIC</span><i>●</i><span>TERRA</span><i>●</i><span>GRANUM</span><i>●</i>
-    </div>
-  </div>
-
-  <!-- REVIEWS -->
-  <section class="section" id="vidhuky">
+  <!-- DELIVERY -->
+  <section class="section section--alt" id="dostavka">
     <div class="container">
       <header class="section__head">
-        <p class="eyebrow">Відгуки</p>
-        <h2 class="section__title">Що кажуть клієнти</h2>
+        <p class="eyebrow">Доставка та оплата</p>
+        <h2 class="section__title">Як оформлюється замовлення</h2>
       </header>
 
-      <div class="slider" id="slider">
-        <div class="slider__viewport">
-          <blockquote class="slide is-active">
-            <p>«Замовляла ізолят для батька після операції — підібрали смак без надмірної солодкості, пояснили, як розводити. Банки вистачило на два місяці.»</p>
-            <footer><strong>Ірина</strong> · Львів</footer>
-          </blockquote>
-          <blockquote class="slide">
-            <p>«Беру креатин і предтрен уже третій раз. Смак вишні не хімічний, розчиняється без грудок, а головне — не доводиться пити літрову каструлю.»</p>
-            <footer><strong>Максим</strong> · Івано-Франківськ</footer>
-          </blockquote>
-          <blockquote class="slide">
-            <p>«Гарно, що можна зібрати список і скинути його одним повідомленням: порахували на місяць, замінили одну позицію на дешевшу за складом, відправили того ж дня.»</p>
-            <footer><strong>Олег</strong> · Тернопіль</footer>
-          </blockquote>
-        </div>
-        <div class="slider__dots" id="dots" role="tablist" aria-label="Вибір відгуку"></div>
+      <div class="benefits">
+        <article class="benefit reveal">
+          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17.5" cy="17" r="1.8"/></svg></span>
+          <h3>Нова Пошта</h3>
+          <p>Відділення, поштомат або адресна доставка. У формі замовлення вказуєте місто та номер відділення — решту узгодимо окремо.</p>
+        </article>
+        <article class="benefit reveal">
+          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 7.8-7 10-4-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h3>Підтвердження перед відправкою</h3>
+          <p>Після оформлення зв'язуємося з вами, підтверджуємо склад, наявність і спосіб оплати — лише потім відправляємо.</p>
+        </article>
+        <article class="benefit reveal">
+          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
+          <h3>Спосіб оплати на вибір</h3>
+          <p>Післяплатою у відділенні, передоплата на рахунок або картка. Обираєте у формі замовлення, змінити можна до відправки.</p>
+        </article>
+        <article class="benefit reveal">
+          <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h11M4 18h8"/></svg></span>
+          <h3>Упаковка</h3>
+          <p>Крихкі позиції пакуємо окремо, у літній період — з термозахистом. Про вагу та габарити повідомляємо заздалегідь.</p>
+        </article>
       </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section class="section section--alt" id="faq">
+  <section class="section" id="faq">
     <div class="container container--narrow">
       <header class="section__head">
         <p class="eyebrow">Питання</p>
@@ -326,45 +219,43 @@
       </header>
 
       <div class="accordion" id="accordion">
-        <details class="acc"><summary class="acc__q">Як зрозуміти, що продукт оригінальний?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>На кожній банці є захисний код виробника та партія. Ми зберігаємо фото етикетки конкретної партії й надсилаємо його разом із сертифікатом якості до відправлення.</p></div></details>
-        <details class="acc"><summary class="acc__q">Скільки протеїну потрібно на день?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Орієнтир — 1,4–2 г білка на кілограм ваги на добу, і частина цього має приходити з їжі. Порція порошку зазвичай закриває 20–25 г білка. Точніше порахуємо за вашою вагою та графіком тренувань.</p></div></details>
-        <details class="acc"><summary class="acc__q">Чи можна поєднувати кілька позицій?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Так, більшість поєднується: протеїн із креатином, амінокислоти перед тренуванням, казеїн на ніч. Не варто лише пити дві порції кофеїну в одному прийомі — предтрен і термогенік розносимо за часом.</p></div></details>
-        <details class="acc"><summary class="acc__q">Як доставляєте і скільки це триває?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Відправка в день замовлення, якщо заявка до 15:00. Доставка по Україні — 1–2 доби. Крихкі позиції (батончики, гелі) пакуємо в термобокс у літній період.</p></div></details>
-        <details class="acc"><summary class="acc__q">Що робити, якщо смак не підійшов?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>До замовлення надсилаємо пробники найпопулярніших смаків, а для невідкритої банки з заводською упаковкою можлива заміна на інший смак протягом 14 днів.</p></div></details>
+        <details class="acc"><summary class="acc__q">Які дані потрібні для відправлення Новою Поштою?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Прізвище, ім'я та по батькові отримувача повністю, мобільний телефон, місто та номер відділення або поштомата. Для адресної доставки — вулиця, будинок і квартира. Саме ці поля й питає форма кошика.</p></div></details>
+        <details class="acc"><summary class="acc__q">Чи можна замовити без реєстрації?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Так. Реєстрації на сайті немає: заповнюєте лише дані отримувача у формі оформлення, і замовлення надходить нам у обробку.</p></div></details>
+        <details class="acc"><summary class="acc__q">Що робити, якщо потрібна консультація перед замовленням?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Скористайтеся формою «Запит на підбір» нижче: опишіть мету, вагу та графік тренувань — підкажемо, які позиції поєднуються, а які дублюють одна одну.</p></div></details>
+        <details class="acc"><summary class="acc__q">Чи бачите ви мої дані на сайті?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Ні. Кошик зберігається лише у вашому браузері, а форма оформлення у демонстраційній версії нікуди не надсилається. Для робочого прийому замовлень потрібно підключити обробник форми або месенджер.</p></div></details>
+        <details class="acc"><summary class="acc__q">Як перевірити, що товар оригінальний?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Кожна партія має захисний код виробника. Фото етикетки та документ якості на конкретну партію надсилаємо до відправлення на ваш запит.</p></div></details>
       </div>
     </div>
   </section>
 
   <!-- REQUEST -->
-  <section class="section" id="zapyt">
+  <section class="section section--alt" id="zapyt">
     <div class="container container--narrow">
       <div class="form-card reveal">
         <div class="form-card__head">
           <p class="eyebrow">Запит</p>
-          <h2 class="section__title">Підберемо курс під вас</h2>
-          <p class="section__lead">Залиште контакт — надішлемо наявність, варіанти смаків і розрахунок на курс. Відповідаємо у робочий день протягом години.</p>
+          <h2 class="section__title">Підберемо під вашу мету</h2>
+          <p class="section__lead">Залиште контакт — надішлемо варіанти за складом і наявністю. Форма не замінює кошик: готовий набір можна оформити одразу в ньому.</p>
         </div>
-
-        <p class="list-hint" id="listHint" hidden></p>
 
         <form class="form" id="requestForm" novalidate>
           <div class="grid-2">
             <div class="field">
-              <label for="name">Ім'я</label>
-              <input id="name" name="name" type="text" autocomplete="name" placeholder="Як до вас звертатися" required minlength="2">
-              <p class="field__error" data-error-for="name">Вкажіть ім'я — щонайменше 2 символи.</p>
+              <label for="rname">Ім'я</label>
+              <input id="rname" name="name" type="text" autocomplete="name" placeholder="Як до вас звертатися" required minlength="2">
+              <p class="field__error">Вкажіть ім'я — щонайменше 2 символи.</p>
             </div>
             <div class="field">
-              <label for="phone">Телефон</label>
-              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 00 000 00 00" required>
-              <p class="field__error" data-error-for="phone">Потрібні 12 цифр українського номера.</p>
+              <label for="rphone">Телефон</label>
+              <input id="rphone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" required>
+              <p class="field__error">Потрібні 12 цифр українського номера.</p>
             </div>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label for="goal">Мета</label>
-              <select id="goal" name="goal" required>
+              <label for="rgoal">Мета</label>
+              <select id="rgoal" name="goal" required>
                 <option value="">Оберіть мету</option>
                 <option>Набір м'язової маси</option>
                 <option>Схуднення</option>
@@ -372,25 +263,25 @@
                 <option>Відновлення та суглоби</option>
                 <option>Загальне самопочуття</option>
               </select>
-              <p class="field__error" data-error-for="goal">Оберіть мету — так підкажемо точніше.</p>
+              <p class="field__error">Оберіть мету — так підкажемо точніше.</p>
             </div>
             <div class="field">
-              <label for="contact">Messenger <span class="muted">(необов'язково)</span></label>
-              <input id="contact" name="contact" type="text" placeholder="Telegram або Viber">
+              <label for="rcontact">Messenger <span class="muted">(необов'язково)</span></label>
+              <input id="rcontact" name="contact" type="text" placeholder="Telegram або Viber">
             </div>
           </div>
 
           <div class="field">
-            <label for="comment">Коментар</label>
-            <textarea id="comment" name="comment" rows="3" placeholder="Вага, графік тренувань, що вже приймали, алергія на лактозу"></textarea>
+            <label for="rcomment">Коментар</label>
+            <textarea id="rcomment" name="comment" rows="3" placeholder="Вага, графік тренувань, що вже приймали, алергія на лактозу"></textarea>
           </div>
 
           <label class="checkbox">
-            <input type="checkbox" id="agree" name="agree" required>
+            <input type="checkbox" id="ragree" name="agree" required>
             <span class="checkbox__box" aria-hidden="true"></span>
             <span>Погоджуюсь на обробку контактних даних для зворотного зв'язку.</span>
           </label>
-          <p class="field__error" data-error-for="agree">Без згоди ми не зможемо відповісти.</p>
+          <p class="field__error">Без згоди ми не зможемо відповісти.</p>
 
           <button type="submit" class="btn btn--primary btn--lg form__submit" id="submitBtn">Надіслати запит</button>
           <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
@@ -403,55 +294,37 @@
 
 <footer class="footer">
   <div class="container">
-    <div class="subscribe">
-      <div>
-        <h3>Поради та новинки</h3>
-        <p>Раз на місяць — рецепти, розбори складів і про що не варто переплачувати.</p>
-      </div>
-      <form class="subscribe__form" id="newsForm">
-        <label class="visually-hidden" for="email">Ел. пошта</label>
-        <input id="email" type="email" placeholder="ваша@пошта.ua" autocomplete="email" required>
-        <button type="submit" class="btn btn--primary">Надіслати</button>
-      </form>
-      <p class="subscribe__msg" id="newsMsg" role="status" aria-live="polite"></p>
-    </div>
-
     <div class="footer__inner">
       <div class="footer__col footer__col--brand">
-        <a href="#hero" class="logo"><span class="logo__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V8l6 6 6-6v12"/><path d="M4 4h16"/></svg></span><span class="logo__text">NUTRI<b>SPORT</b></span></a>
-        <p>Каталог спортивного харчування та здорових продуктів. Працюємо з 2016 року, відправка щоденно.</p>
+        <a href="#hero" class="logo"><span class="logo__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V8l6 6 6-6v12"/><path d="M4 4h16"/></svg></span><span class="logo__text" id="brandNameFoot">NUTRI<b>SPORT</b></span></a>
+        <p>Каталог спортивного харчування з доставкою по Україні. Назву, контакти та режим роботи додайте у розмітку нижче.</p>
       </div>
       <div class="footer__col">
         <h4>Каталог</h4>
-        <ul>
-          <li><button data-cat="Протеїни">Протеїни</button></li>
-          <li><button data-cat="Амінокислоти">Амінокислоти</button></li>
-          <li><button data-cat="Вітаміни">Вітаміни та мінерали</button></li>
-          <li><button data-cat="Здорова їжа">Здорова їжа</button></li>
-        </ul>
+        <ul id="footerCats"><li><span class="todo">категорії з'являться після додавання товарів</span></li></ul>
       </div>
       <div class="footer__col">
         <h4>Клієнтам</h4>
         <ul>
-          <li><a href="#peredagi">Доставка</a></li>
+          <li><a href="#dostavka">Доставка та оплата</a></li>
           <li><a href="#faq">Питання та відповіді</a></li>
-          <li><a href="#vidhuky">Відгуки</a></li>
           <li><a href="#catalog">Каталог</a></li>
+          <li><a href="#zapyt">Запит на підбір</a></li>
         </ul>
       </div>
       <div class="footer__col">
         <h4>Контакти</h4>
         <ul>
-          <li><a href="tel:+380000000000">+380 00 000 00 00</a></li>
-          <li><a href="mailto:hello@nutrisport.example">hello@nutrisport.example</a></li>
-          <li>Львів, вул. Спортивна, 8</li>
-          <li>Пн–Сб 10:00 — 19:00</li>
+          <li>Телефон: <span class="todo">вкажіть номер</span></li>
+          <li>Пошта: <span class="todo">вкажіть адресу</span></li>
+          <li>Messenger: <span class="todo">Telegram / Viber</span></li>
+          <li>Графік: <span class="todo">вкажіть години роботи</span></li>
         </ul>
       </div>
     </div>
 
     <div class="footer__bottom">
-      <p>© <span id="year">2026</span> NutriSport. Демонстраційний каталог на GitHub Pages. Назви брендів вигадані.</p>
+      <p>© NutriSport. Демонстраційний шаблон каталогу на GitHub Pages.</p>
       <a href="#hero" class="totop">Догори ↑</a>
     </div>
   </div>
@@ -468,22 +341,129 @@
   </div>
 </div>
 
-<!-- SAVED LIST DRAWER -->
-<aside class="drawer" id="drawer" aria-label="Мій список" aria-hidden="true">
+<!-- CART DRAWER -->
+<aside class="drawer" id="drawer" aria-label="Кошик" aria-hidden="true">
   <div class="drawer__head">
-    <h3>Мій список</h3>
-    <button class="modal__close" id="closeDrawer" aria-label="Закрити список">
+    <h3>Кошик</h3>
+    <button class="modal__close" id="closeCart" aria-label="Закрити кошик">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
   </div>
-  <ul class="drawer__list" id="drawerList"></ul>
-  <p class="drawer__empty" id="drawerEmpty">Список порожній. Додавайте позиції кнопкою «У список» — тоді одним повідомленням надішлете нам усе одразу.</p>
+  <ul class="drawer__list" id="cartList"></ul>
+  <p class="drawer__empty" id="cartEmpty">Кошик порожній. Додайте позиції з каталогу кнопкою «У кошик».</p>
   <div class="drawer__foot">
-    <button class="link-btn" id="clearList">Очистити список</button>
-    <a href="#zapyt" class="btn btn--primary" id="drawerSend">Надіслати запит</a>
+    <p class="drawer__total" id="cartTotal">0 шт.</p>
+    <div class="drawer__foot-actions">
+      <button class="link-btn" id="clearCart">Очистити</button>
+      <button class="btn btn--primary" id="openCheckout" disabled>Оформити замовлення</button>
+    </div>
   </div>
 </aside>
 <div class="drawer__scrim" id="drawerScrim" hidden></div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal checkout" id="checkout" hidden>
+  <div class="modal__backdrop" data-close-checkout></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <button class="modal__close" data-close-checkout aria-label="Закрити форму">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="checkout__body">
+      <p class="eyebrow">Оформлення</p>
+      <h3 id="checkoutTitle">Дані для відправлення Новою Поштою</h3>
+      <p class="checkout__note">Заповніть ПІБ саме так, як у паспорті — оператор сверяє дані отримувача. Склад замовлення та спосіб оплати узгоджуємо перед відправкою.</p>
+
+      <form class="checkout__form" id="checkoutForm" novalidate>
+        <div class="checkout__grid">
+          <div class="field">
+            <label for="lastName">Прізвище</label>
+            <input id="lastName" name="lastName" type="text" autocomplete="family-name" required>
+            <p class="field__error">Вкажіть прізвище.</p>
+          </div>
+          <div class="field">
+            <label for="firstName">Ім'я</label>
+            <input id="firstName" name="firstName" type="text" autocomplete="given-name" required>
+            <p class="field__error">Вкажіть ім'я.</p>
+          </div>
+          <div class="field field--wide">
+            <label for="middleName">По батькові <span class="muted">(якщо є)</span></label>
+            <input id="middleName" name="middleName" type="text" autocomplete="additional-name">
+          </div>
+          <div class="field">
+            <label for="cphone">Телефон отримувача</label>
+            <input id="cphone" name="phone" type="tel" inputmode="tel" placeholder="+380 __ ___ __ __" required>
+            <p class="field__error">12 цифр, формат +380.</p>
+          </div>
+          <div class="field">
+            <label for="city">Місто <span class="muted">(як у реєстрі Нової Пошти)</span></label>
+            <input id="city" name="city" type="text" autocomplete="address-level2" required>
+            <p class="field__error">Вкажіть місто отримання.</p>
+          </div>
+
+          <fieldset class="field field--wide radio-set">
+            <legend>Спосіб отримання</legend>
+            <label class="radio"><input type="radio" name="getType" value="відділення" checked><span class="radio__dot" aria-hidden="true"></span><span>Відділення</span></label>
+            <label class="radio"><input type="radio" name="getType" value="поштомат"><span class="radio__dot" aria-hidden="true"></span><span>Поштомат</span></label>
+            <label class="radio"><input type="radio" name="getType" value="адреса"><span class="radio__dot" aria-hidden="true"></span><span>Адресна доставка</span></label>
+          </fieldset>
+
+          <div class="field field--wide" id="deptField">
+            <label for="dept" id="deptLabel">Номер відділення</label>
+            <input id="dept" name="dept" type="text" inputmode="numeric" placeholder="напр. 5" required>
+            <p class="field__error">Вкажіть номер відділення або поштомата.</p>
+          </div>
+
+          <div class="checkout__address" id="addressFields">
+            <div class="field">
+              <label for="street">Вулиця</label>
+              <input id="street" name="street" type="text" autocomplete="address-line1">
+              <p class="field__error">Вкажіть вулицю.</p>
+            </div>
+            <div class="field">
+              <label for="house">Будинок</label>
+              <input id="house" name="house" type="text" autocomplete="address-line2">
+              <p class="field__error">Вкажіть будинок.</p>
+            </div>
+            <div class="field">
+              <label for="flat">Квартира / офіс</label>
+              <input id="flat" name="flat" type="text">
+            </div>
+          </div>
+
+          <fieldset class="field field--wide radio-set">
+            <legend>Спосіб оплати</legend>
+            <label class="radio"><input type="radio" name="payment" value="накладений платіж" checked><span class="radio__dot" aria-hidden="true"></span><span>Післяплатою у відділенні</span></label>
+            <label class="radio"><input type="radio" name="payment" value="передоплата на рахунок"><span class="radio__dot" aria-hidden="true"></span><span>Передоплата на рахунок</span></label>
+            <label class="radio"><input type="radio" name="payment" value="картка"><span class="radio__dot" aria-hidden="true"></span><span>Карткою за реквізитами</span></label>
+          </fieldset>
+
+          <div class="field">
+            <label for="cemail">Пошта <span class="muted">(необов'язково)</span></label>
+            <input id="cemail" name="email" type="email" autocomplete="email" placeholder="для чека та трек-номера">
+          </div>
+          <div class="field field--wide">
+            <label for="ccomment">Коментар до замовлення</label>
+            <textarea id="ccomment" name="comment" rows="2" placeholder="Бажаний день відправки, габарити, додаткові позиції"></textarea>
+          </div>
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" id="cagree" name="agree" required>
+          <span class="checkbox__box" aria-hidden="true"></span>
+          <span>Погоджуюсь на обробку цих даних для оформлення та відправлення замовлення.</span>
+        </label>
+        <p class="field__error">Потрібна згода на обробку даних отримувача.</p>
+
+        <div class="checkout__summary" id="checkoutSummary"></div>
+
+        <button type="submit" class="btn btn--primary btn--lg form__submit" id="checkoutBtn">Підтвердити замовлення</button>
+        <p class="form__status" id="checkoutStatus" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="checkout__done" id="checkoutDone" hidden></div>
+    </div>
+  </div>
+</div>
 
 <script src="./assets/js/main.js"></script>
 </body>
