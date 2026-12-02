@@ -27,21 +27,31 @@
   $('offline-notice').hidden = !offlineWithoutConfig;
   $('login-submit').disabled = !config;
 
-  if (config && !config.key) {
+  // Публічного ключа немає в репозиторії: його віддає функція, але лише коли
+  // прийом замовлень уже налаштований на боці Supabase. Тож кабінет вмикається
+  // сам, щойно власник додасть секрет, — без правки коду й без перезавантаження.
+  function requestKey() {
     fetch(`${config.url}/functions/v1/submit-order`, { method: 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
       .then((response) => response.ok ? response.json() : null)
       .then((body) => {
         if (body && typeof body.publishableKey === 'string' && body.publishableKey) {
           config.key = body.publishableKey;
+          $('login-notice').hidden = true;
           $('login-submit').disabled = false;
         } else {
-          showLoginBlocked('Сервер замовлень ще не налаштований. Відкрийте сайт на комп’ютері та дотримуйтесь інструкції з README.md.');
+          showLoginBlocked('Сервер замовлень ще не налаштований. Виконайте три кроки з README.md, потім натисніть тут, щоб оновити.');
         }
       })
-      .catch(() => showLoginBlocked('Не вдалося зв’язатися з сервером замовлень. Перевірте інтернет і спробуйте ще раз.'));
+      .catch(() => showLoginBlocked('Сервер замовлень недоступний. Перевірте з’єднання та натисніть тут, щоб спробувати ще раз.'));
+  }
+
+  if (config && !config.key) {
+    requestKey();
+    $('login-notice').addEventListener('click', requestKey);
   }
 
   function showLoginBlocked(message) {
+    $('login-submit').disabled = true;
     $('login-notice').textContent = message;
     $('login-notice').hidden = false;
   }
