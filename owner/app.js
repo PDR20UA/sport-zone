@@ -373,6 +373,7 @@
     state.loaded = false;
     state.orders = [];
     $('summary').hidden = true;
+    $('last-sync').hidden = true;
     $('orders-list').replaceChildren();
     $('refresh').disabled = true;
     renderState('Завантажуємо замовлення', 'Зачекайте, будь ласка.', false);
@@ -384,6 +385,8 @@
       state.orders = orders;
       state.loaded = true;
       renderList();
+      $('last-sync').textContent = ` · о ${new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
+      $('last-sync').hidden = false;
     } catch (error) {
       if (epoch !== state.epoch || version !== state.listVersion || isCancelled(error)) return;
       renderState('Не вдалося завантажити замовлення', 'Перевірте з’єднання та спробуйте оновити список.', true);

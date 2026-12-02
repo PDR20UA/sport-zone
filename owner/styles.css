@@ -230,6 +230,7 @@ input:focus, select:focus { border-color: var(--orange); outline: 2px solid rgba
 .install-copy strong { font-size: 13px; letter-spacing: -.01em; }
 .install-copy small { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .install-button { flex: none; min-height: 42px; font-size: 12px; }
+#last-sync { color: #b9bac1; }
 .net-banner { position: fixed; z-index: 9; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; background: #23262e; box-shadow: 0 14px 34px rgba(0,0,0,.42); font-size: 12px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .net-banner.net-off { border-color: rgba(255,107,44,.55); color: #ffbb95; }
 @media (max-width: 480px) { .install-card { padding: 13px 14px; } .install-button { width: 100%; } }
