@@ -112,13 +112,18 @@
   }
 
   async function enableCabinet() {
-    $('login-notice').hidden = true;
     $('login-submit').disabled = false;
-    if (!await restoreSession()) return;
-    setView('dashboard');
-    loadOrders();
-    $('dashboard-title').setAttribute('tabindex', '-1');
-    $('dashboard-title').focus({ preventScroll: true });
+    const hadStored = Boolean(readStoredSession());
+    if (await restoreSession()) {
+      $('login-notice').hidden = true;
+      setView('dashboard');
+      loadOrders();
+      $('dashboard-title').setAttribute('tabindex', '-1');
+      $('dashboard-title').focus({ preventScroll: true });
+      return;
+    }
+    $('login-notice').textContent = 'Сесію на цьому пристроі завершено. Увійдіть ще раз.';
+    $('login-notice').hidden = !hadStored;
   }
 
   function requestKey() {
