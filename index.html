@@ -90,7 +90,7 @@
           <span class="accent-word">харчування</span> під<br>
           вашу мету
         </h1>
-        <p class="hero__lead reveal">
+        <p class="hero__lead reveal" id="heroLead">
           Ознайомтеся з прикладами товарів та спробуйте кошик і форму доставки Новою Поштою.
           Прийом замовлень і консультацій ще не підключено.
         </p>
@@ -212,12 +212,12 @@
         <article class="benefit reveal">
           <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 7.8-7 10-4-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
           <h3>Підтвердження перед відправкою</h3>
-          <p>Прийом замовлень ще не підключено. Демонстраційна форма не передає дані магазину.</p>
+          <p id="deliveryConfirmation">Прийом замовлень ще не підключено. Демонстраційна форма не передає дані магазину.</p>
         </article>
         <article class="benefit reveal">
           <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>
           <h3>Спосіб оплати на вибір</h3>
-          <p>У демонстраційній формі можна обрати спосіб оплати. Реальну оплату ще не підключено.</p>
+          <p id="paymentExplanation">У демонстраційній формі можна обрати спосіб оплати. Реальну оплату ще не підключено.</p>
         </article>
         <article class="benefit reveal">
           <span class="benefit__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h11M4 18h8"/></svg></span>
@@ -238,9 +238,9 @@
 
       <div class="accordion" id="accordion">
         <details class="acc"><summary class="acc__q">Які дані потрібні для відправлення Новою Поштою?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Прізвище, ім'я та по батькові отримувача повністю, мобільний телефон, місто та номер відділення або поштомата. Для адресної доставки — вулиця, будинок і квартира. Саме ці поля й питає форма кошика.</p></div></details>
-        <details class="acc"><summary class="acc__q">Чи можна зараз оформити замовлення?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Поки що ні. Товари наведено як приклади, а форма замовлення не надсилає дані.</p></div></details>
+        <details class="acc"><summary class="acc__q">Чи можна зараз оформити замовлення?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p id="orderFaq">Поки що ні. Товари наведено як приклади, а форма замовлення не надсилає дані.</p></div></details>
         <details class="acc"><summary class="acc__q">Чи працює запит на консультацію?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Поки що це демонстраційна форма: звернення не надсилаються.</p></div></details>
-        <details class="acc"><summary class="acc__q">Чи бачите ви мої дані на сайті?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p>Ні. Кошик зберігається лише у вашому браузері, а форми нікуди не надсилаються. Не вводьте справжні персональні дані.</p></div></details>
+        <details class="acc"><summary class="acc__q">Чи бачите ви мої дані на сайті?<span class="acc__icon" aria-hidden="true"></span></summary><div class="acc__a"><p id="privacyFaq">Ні. Кошик зберігається лише у вашому браузері, а форми нікуди не надсилаються. Не вводьте справжні персональні дані.</p></div></details>
       </div>
     </div>
   </section>
@@ -388,32 +388,32 @@
     <div class="checkout__body">
       <p class="eyebrow">Оформлення</p>
       <h3 id="checkoutTitle">Дані для відправлення Новою Поштою</h3>
-      <p class="checkout__note">Це демонстраційна форма: замовлення не надсилається. Не вводьте справжні персональні дані.</p>
+      <p class="checkout__note" id="checkoutNote">Це демонстраційна форма: замовлення не надсилається. Не вводьте справжні персональні дані.</p>
 
       <form class="checkout__form" id="checkoutForm" novalidate>
         <div class="checkout__grid">
           <div class="field">
             <label for="lastName">Прізвище</label>
-            <input id="lastName" name="lastName" type="text" autocomplete="family-name" required>
+            <input id="lastName" name="lastName" type="text" autocomplete="family-name" maxlength="80" required>
             <p class="field__error">Вкажіть прізвище.</p>
           </div>
           <div class="field">
             <label for="firstName">Ім'я</label>
-            <input id="firstName" name="firstName" type="text" autocomplete="given-name" required>
+            <input id="firstName" name="firstName" type="text" autocomplete="given-name" maxlength="80" required>
             <p class="field__error">Вкажіть ім'я.</p>
           </div>
           <div class="field field--wide">
             <label for="middleName">По батькові <span class="muted">(якщо є)</span></label>
-            <input id="middleName" name="middleName" type="text" autocomplete="additional-name">
+            <input id="middleName" name="middleName" type="text" autocomplete="additional-name" maxlength="80">
           </div>
           <div class="field">
             <label for="cphone">Телефон отримувача</label>
-            <input id="cphone" name="phone" type="tel" inputmode="tel" placeholder="+380 __ ___ __ __" required>
+            <input id="cphone" name="phone" type="tel" inputmode="tel" placeholder="+380 __ ___ __ __" maxlength="32" required>
             <p class="field__error">Вкажіть номер у форматі 0XXXXXXXXX або +380XXXXXXXXX.</p>
           </div>
           <div class="field">
             <label for="city">Населений пункт <span class="muted">(як у реєстрі Нової Пошти)</span></label>
-            <input id="city" name="city" type="text" autocomplete="address-level2" required>
+            <input id="city" name="city" type="text" autocomplete="address-level2" maxlength="100" required>
             <p class="field__error">Вкажіть населений пункт отримання.</p>
           </div>
 
@@ -426,24 +426,24 @@
 
           <div class="field field--wide" id="deptField">
             <label for="dept" id="deptLabel">Номер відділення</label>
-            <input id="dept" name="dept" type="text" inputmode="numeric" placeholder="напр. 5" required>
+            <input id="dept" name="dept" type="text" inputmode="numeric" placeholder="напр. 5" maxlength="6" required>
             <p class="field__error">Вкажіть номер відділення або поштомата.</p>
           </div>
 
           <div class="checkout__address" id="addressFields">
             <div class="field">
               <label for="street">Вулиця</label>
-              <input id="street" name="street" type="text" autocomplete="address-line1">
+              <input id="street" name="street" type="text" autocomplete="address-line1" maxlength="120">
               <p class="field__error">Вкажіть вулицю.</p>
             </div>
             <div class="field">
               <label for="house">Будинок</label>
-              <input id="house" name="house" type="text" autocomplete="address-line2">
+              <input id="house" name="house" type="text" autocomplete="address-line2" maxlength="40">
               <p class="field__error">Вкажіть будинок.</p>
             </div>
             <div class="field">
               <label for="flat">Квартира / офіс</label>
-              <input id="flat" name="flat" type="text">
+              <input id="flat" name="flat" type="text" maxlength="40">
             </div>
           </div>
 
@@ -456,11 +456,11 @@
 
           <div class="field">
             <label for="cemail">Пошта <span class="muted">(необов'язково)</span></label>
-            <input id="cemail" name="email" type="email" autocomplete="email" placeholder="для чека та трек-номера">
+            <input id="cemail" name="email" type="email" autocomplete="email" placeholder="для чека та трек-номера" maxlength="254">
           </div>
           <div class="field field--wide">
             <label for="ccomment">Коментар до замовлення</label>
-            <textarea id="ccomment" name="comment" rows="2" placeholder="Бажаний день відправки, габарити, додаткові позиції"></textarea>
+            <textarea id="ccomment" name="comment" rows="2" maxlength="1000" placeholder="Бажаний день відправки, габарити, додаткові позиції"></textarea>
           </div>
         </div>
 
@@ -472,6 +472,10 @@
         <p class="field__error">Потрібна згода на обробку даних отримувача.</p>
 
         <div class="checkout__summary" id="checkoutSummary"></div>
+        <div id="checkoutCaptcha" hidden>
+          <p class="checkout__note">Підтвердьте, що ви не робот, щоб надіслати замовлення.</p>
+          <div id="captchaWidget"></div>
+        </div>
 
         <button type="submit" class="btn btn--primary btn--lg form__submit" id="checkoutBtn">Перевірити форму</button>
         <p class="form__status" id="checkoutStatus" role="status" aria-live="polite"></p>
@@ -480,6 +484,7 @@
   </div>
 </div>
 
+<script src="./assets/js/order-config.js"></script>
 <script src="./assets/js/main.js"></script>
 </body>
 </html>

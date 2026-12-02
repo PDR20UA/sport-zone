@@ -474,6 +474,72 @@
   const checkout = $('#checkout');
   const cf = $('#checkoutForm');
   const cStatus = $('#checkoutStatus');
+  const checkoutBtn = $('#checkoutBtn');
+  const config = window.SPORTPAYK_CONFIG || {};
+  const supabaseUrl = (() => {
+    try {
+      const url = new URL(config.supabaseUrl);
+      return url.protocol === 'https:' && !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash ? url.origin : '';
+    } catch { return ''; }
+  })();
+  const ordersEnabled = config.ordersEnabled === true && !!supabaseUrl;
+  const captchaEnabled = !!ordersEnabled &&
+    typeof config.turnstileSiteKey === 'string' && !!config.turnstileSiteKey.trim();
+  let sending = false;
+  let captchaId = null;
+  let captchaToken = '';
+  let captchaLoader = null;
+  let previousOrder = '';
+  let previousRequestId = '';
+
+  if (ordersEnabled) {
+    $('#heroLead').textContent = 'Оберіть товари та надішліть замовлення. Ціну та наявність буде підтверджено окремо. Запит на консультацію поки не підключено.';
+    $('#orderFaq').textContent = 'Так, замовлення можна надіслати через кошик. Ціну та наявність буде підтверджено окремо.';
+    $('#privacyFaq').textContent = 'Дані з форми замовлення передаються продавцю для оформлення доставки. Форма запиту на консультацію поки демонстраційна.';
+    $('#deliveryConfirmation').textContent = 'Після отримання замовлення продавець підтвердить наявність, ціну та умови відправлення.';
+    $('#paymentExplanation').textContent = 'Обраний спосіб оплати узгоджується з продавцем. Оплата на сайті не проводиться.';
+    $('#checkoutNote').textContent = 'Надішліть дані для доставки. Ціну та наявність продавець підтвердить окремо.';
+    $('#checkoutCaptcha').hidden = !captchaEnabled;
+    checkoutBtn.textContent = 'Надіслати замовлення';
+  }
+
+  function loadCaptcha() {
+    if (captchaLoader) return captchaLoader;
+    captchaLoader = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('captcha'));
+      script.onerror = () => { script.remove(); reject(new Error('captcha')); };
+      document.head.appendChild(script);
+    }).catch(err => { captchaLoader = null; throw err; });
+    return captchaLoader;
+  }
+
+  async function prepareCaptcha() {
+    if (!captchaEnabled) return;
+    captchaToken = '';
+    try {
+      const turnstile = await loadCaptcha();
+      if (captchaId !== null) {
+        turnstile.reset(captchaId);
+      } else {
+        captchaId = turnstile.render('#captchaWidget', {
+          sitekey: config.turnstileSiteKey,
+          size: 'compact',
+          action: 'checkout',
+          callback: token => { captchaToken = token; },
+          'expired-callback': () => { captchaToken = ''; },
+          'error-callback': () => { captchaToken = ''; }
+        });
+      }
+    } catch {
+      if (!checkout.hidden) {
+        cStatus.textContent = 'Не вдалося завантажити перевірку. Перевірте інтернет і відкрийте форму ще раз.';
+        cStatus.classList.add('is-err');
+      }
+    }
+  }
 
   const openCheckout = () => {
     if (!cartItems().length) return;
@@ -486,10 +552,13 @@
     syncGetType();
     renderSummary();
     checkout.hidden = false;
+    checkoutBtn.disabled = false;
     lock(true);
     $('#lastName').focus();
+    prepareCaptcha();
   };
   const closeCheckout = () => {
+    if (sending) return;
     checkout.hidden = true;
     if (modal.hidden) lock(false);
   };
@@ -518,7 +587,7 @@
   $$('input[name="getType"]', checkout).forEach(r => r.addEventListener('change', () => { syncGetType(); clearIfValid(); }));
 
   const isPhone = v => /^(?:0\d{9}|\+?380\d{9})$/.test(v.replace(/[\s()-]/g, ''));
-  const letters = v => /^[a-zA-Zа-яА-ЯіїєґІЇЄҐ'’\s-]{2,}$/.test(v.trim());
+  const letters = v => /^[a-zA-Zа-яА-ЯіїєґІЇЄҐ'’\s-]{2,}$/.test(v.trim()) && /[a-zA-Zа-яА-ЯіїєґІЇЄҐ]/.test(v);
 
   const rules = {
     lastName: v => letters(v),
@@ -551,8 +620,9 @@
     Object.keys(rules).forEach(n => { const el = cf.elements[n]; if (el && rules[n](el.value, el)) setError(el, false); });
   }
 
-  cf.addEventListener('submit', e => {
+  cf.addEventListener('submit', async e => {
     e.preventDefault();
+    if (sending) return;
     cStatus.className = 'form__status';
     cStatus.textContent = '';
 
@@ -568,8 +638,106 @@
       return;
     }
 
-    cStatus.textContent = 'Це демонстрація: замовлення не надіслано. Кошик збережено у вашому браузері.';
-    cStatus.classList.add('is-err');
+    if (!ordersEnabled) {
+      cStatus.textContent = 'Це демонстрація: замовлення не надіслано. Кошик збережено у вашому браузері.';
+      cStatus.classList.add('is-err');
+      return;
+    }
+    if (!cartItems().length) {
+      cStatus.textContent = 'Кошик порожній.';
+      cStatus.classList.add('is-err');
+      return;
+    }
+    if (cartItems().length > 30) {
+      cStatus.textContent = 'У замовленні може бути не більше 30 різних позицій.';
+      cStatus.classList.add('is-err');
+      return;
+    }
+    if (captchaEnabled && !captchaToken) {
+      cStatus.textContent = 'Завершіть перевірку перед надсиланням.';
+      cStatus.classList.add('is-err');
+      return;
+    }
+    if (!window.crypto || !window.crypto.randomUUID) {
+      cStatus.textContent = 'Браузер не підтримує безпечне надсилання. Оновіть його та спробуйте ще раз.';
+      cStatus.classList.add('is-err');
+      return;
+    }
+
+    const value = name => cf.elements[name].value.trim();
+    const deliveryType = getType();
+    const order = {
+      customer: {
+        firstName: value('firstName'), lastName: value('lastName'),
+        middleName: value('middleName'), phone: value('phone'), email: value('email')
+      },
+      delivery: {
+        type: deliveryType, city: value('city'),
+        dept: deliveryType === 'адреса' ? '' : value('dept'),
+        street: deliveryType === 'адреса' ? value('street') : '',
+        house: deliveryType === 'адреса' ? value('house') : '',
+        flat: deliveryType === 'адреса' ? value('flat') : ''
+      },
+      payment: cf.elements.payment.value,
+      comment: value('comment'),
+      consent: true,
+      // Change this version together with the consent text and server validation.
+      consentVersion: 'checkout-v1',
+      items: cartItems().map(({ p, qty }) => ({ id: p.id, brand: p.brand, name: p.name, size: p.size, form: p.form, qty }))
+    };
+    const fingerprint = JSON.stringify(order);
+    if (fingerprint !== previousOrder) {
+      previousOrder = fingerprint;
+      previousRequestId = crypto.randomUUID();
+    }
+
+    sending = true;
+    checkoutBtn.disabled = true;
+    cStatus.textContent = 'Надсилаємо замовлення…';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    let confirmed = false;
+    try {
+      const response = await fetch(`${supabaseUrl}/functions/v1/submit-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestId: previousRequestId, captchaToken, order }),
+        signal: controller.signal
+      });
+      if (!response.ok) {
+        if (response.status === 429) throw new Error('rate');
+        if (response.status === 413) throw new Error('too-large');
+        if (response.status === 400) throw new Error('invalid');
+        throw new Error('request');
+      }
+      const result = await response.json();
+      if (result.id !== previousRequestId) throw new Error('request');
+      confirmed = true;
+      cart.clear();
+      writeCart();
+      cf.reset();
+      syncGetType();
+      renderAll();
+      previousOrder = '';
+      previousRequestId = '';
+      cStatus.textContent = 'Замовлення отримано. Продавець зв’яжеться з вами для підтвердження.';
+      cStatus.classList.add('is-ok');
+    } catch (err) {
+      cStatus.textContent = err.message === 'rate'
+        ? 'Забагато запитів. Зачекайте хвилину та спробуйте ще раз.'
+        : err.message === 'too-large'
+          ? 'Замовлення занадто велике. Скоротіть коментар або кількість позицій.'
+          : err.message === 'invalid'
+            ? 'Не вдалося перевірити дані або захисну перевірку. Перевірте форму та спробуйте ще раз.'
+            : 'Не вдалося підтвердити надсилання. Кошик збережено; замовлення могло вже надійти. Повторіть спробу з тими самими даними.';
+      cStatus.classList.add('is-err');
+    } finally {
+      clearTimeout(timeout);
+      sending = false;
+      checkoutBtn.disabled = !cartItems().length;
+      captchaToken = '';
+      if (!confirmed && captchaId !== null && window.turnstile) window.turnstile.reset(captchaId);
+    }
   });
 
   /* ================= КЛІКИ: КОШИК ================= */
