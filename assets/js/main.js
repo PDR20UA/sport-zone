@@ -27,11 +27,19 @@
        bucket (фільтр «Фасування»): 'до 300 г' | '300–900 г' | 'понад 900 г' | 'інше'
      ===================================================================== */
 
-  const CATS = [];
+  const CATS = [
+    { name: 'Протеїн', color: '#ff6b2c', icon: 'M6 20V8l6 6 6-6v12' },
+    { name: 'Креатин', color: '#ff934f', icon: 'M5 20h14M7 17l3-10h4l3 10M9 11h6' }
+  ];
 
-  const PRODUCTS = [];
+  const PRODUCTS = [
+    P('example-protein', '', 'Сироватковий протеїн', 'Протеїн', 'Порошок', [], 'Фасування не вказано', '', 'unknown', 'tub', '', false,
+      'Приклад товару для каталогу спортивного харчування.', 'Інформацію про склад ще не додано.', 'Рекомендації виробника буде додано пізніше.'),
+    P('example-creatine', '', 'Креатин моногідрат', 'Креатин', 'Порошок', [], 'Фасування не вказано', '', 'unknown', 'jar', '', false,
+      'Приклад товару для каталогу спортивного харчування.', 'Інформацію про склад ще не додано.', 'Рекомендації виробника буде додано пізніше.')
+  ];
 
-  const STOCK_LABEL = { in: 'В наявності', order: 'Під замовлення' };
+  const STOCK_LABEL = { in: 'В наявності', order: 'Під замовлення', unknown: 'Наявність не вказана' };
 
   function P(id, brand, name, cat, form, flavors, size, bucket, stock, shape, code, isNew, desc, comp, how) {
     const c = CATS.find(x => x.name === cat);
@@ -262,14 +270,9 @@
     <article class="product" data-id="${p.id}">
       <button class="product__media" type="button" data-open="${p.id}" aria-label="Детальніше про ${esc(p.name)}">${art(p)}</button>
       <div class="product__body">
-        <p class="product__brand">${esc(p.brand)}</p>
+        ${p.brand ? `<p class="product__brand">${esc(p.brand)}</p>` : ''}
         <h3 class="product__name">${esc(p.name)}</h3>
         <p class="product__desc">${esc(p.desc)}</p>
-        <ul class="product__specs">
-          <li>${esc(p.size)}</li>
-          <li>${esc(p.form)}</li>
-          ${p.flavors.length ? `<li>${esc(p.flavors[0])}</li>` : ''}
-        </ul>
         <div class="product__foot">
           <span class="stock${p.stock === 'order' ? ' is-order' : ''}">${STOCK_LABEL[p.stock]}</span>
           ${cartQty(p.id) ? stepper(p) : `<button class="product__add" type="button" data-add="${p.id}">У кошик</button>`}
@@ -384,7 +387,7 @@
       <div class="modal__grid">
         <div class="modal__media">${art(p)}</div>
         <div class="modal__info">
-          <p class="modal__brand">${esc(p.brand)} · ${esc(p.cat)}</p>
+          <p class="modal__brand">${p.brand ? `${esc(p.brand)} · ` : ''}${esc(p.cat)}</p>
           <h3 id="modalTitle">${esc(p.name)}</h3>
           <dl class="modal__specs">
             <div class="spec"><dt>Фасування</dt><dd>${esc(p.size)}</dd></div>
@@ -448,7 +451,7 @@
       <li class="drawer__item">
         ${art(p)}
         <span class="drawer__item-txt">
-          <span class="drawer__item-brand">${esc(p.brand)}</span>
+          ${p.brand ? `<span class="drawer__item-brand">${esc(p.brand)}</span>` : ''}
           <span class="drawer__item-name">${esc(p.name)}</span>
           <span class="drawer__item-size">${esc(p.size)} · ${esc(p.form)}</span>
         </span>
@@ -475,12 +478,11 @@
   const openCheckout = () => {
     if (!cartItems().length) return;
     closeDrawer();
-    cf.hidden = false;
     cf.reset();
-    $('#checkoutDone').hidden = true;
     cStatus.textContent = '';
     cStatus.className = 'form__status';
     $$('.is-invalid', checkout).forEach(el => el.classList.remove('is-invalid'));
+    $$('[aria-invalid]', cf).forEach(el => el.removeAttribute('aria-invalid'));
     syncGetType();
     renderSummary();
     checkout.hidden = false;
@@ -515,8 +517,7 @@
   }
   $$('input[name="getType"]', checkout).forEach(r => r.addEventListener('change', () => { syncGetType(); clearIfValid(); }));
 
-  const digits = v => v.replace(/\D/g, '');
-  const isPhone = v => [10, 12].includes(digits(v).length);
+  const isPhone = v => /^(?:0\d{9}|\+?380\d{9})$/.test(v.replace(/[\s()-]/g, ''));
   const letters = v => /^[a-zA-Zа-яА-ЯіїєґІЇЄҐ'’\s-]{2,}$/.test(v.trim());
 
   const rules = {
@@ -525,7 +526,7 @@
     middleName: v => !v.trim() || letters(v),
     phone: isPhone,
     city: v => v.trim().length >= 2,
-    dept: v => getType() === 'адреса' || /^\d{1,4}$/.test(v.trim()),
+    dept: v => getType() === 'адреса' || /^\d{1,6}$/.test(v.trim()),
     street: v => getType() !== 'адреса' || v.trim().length >= 3,
     house: v => getType() !== 'адреса' || v.trim().length >= 1,
     email: v => !v.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.trim()),
@@ -567,32 +568,8 @@
       return;
     }
 
-    const btn = $('#checkoutBtn');
-    const units = cartUnits();
-    const who = `${cf.elements.lastName.value} ${cf.elements.firstName.value}`.trim();
-    const where = getType() === 'адреса'
-      ? `адреса: ${cf.elements.city.value}, ${cf.elements.street.value} ${cf.elements.house.value}`
-      : `${getType()}: ${cf.elements.city.value}, №${cf.elements.dept.value}`;
-
-    btn.disabled = true;
-    btn.textContent = 'Оформлюємо…';
-
-    setTimeout(() => {
-      $('#checkoutDone').innerHTML = `
-        <div class="done">
-          <span class="done__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4 10-10"/></svg></span>
-          <h4>Замовлення прийнято в обробку</h4>
-          <p>Отримувач: <b>${esc(who)}</b>. Доставка — ${esc(where)}. Оплата — ${esc(cf.elements.payment.value)}. Усяго ${units} шт.</p>
-          <p class="done__hint">Зв'яжемося для підтвердження складу та надішлемо трек-номер після відправки.</p>
-        </div>`;
-      $('#checkoutDone').hidden = false;
-      cf.hidden = true;
-      cart.clear();
-      writeCart();
-      renderCart();
-      renderCatalog();
-      cStatus.textContent = '';
-    }, 700);
+    cStatus.textContent = 'Це демонстрація: замовлення не надіслано. Кошик збережено у вашому браузері.';
+    cStatus.classList.add('is-err');
   });
 
   /* ================= КЛІКИ: КОШИК ================= */
@@ -644,20 +621,8 @@
       return;
     }
 
-    const btn = $('#submitBtn');
-    const name = form.elements.name.value.trim();
-    const goal = form.elements.goal.value;
-    btn.disabled = true;
-    btn.textContent = 'Надсилаємо…';
-
-    setTimeout(() => {
-      status.textContent = `${name}, запит прийнято! Мета: «${goal}». Відповімо на вказаний номер у робочий час.`;
-      status.classList.add('is-ok');
-      form.reset();
-      $$('.is-invalid', form).forEach(el => el.classList.remove('is-invalid'));
-      btn.disabled = false;
-      btn.textContent = 'Надіслати запит';
-    }, 700);
+    status.textContent = 'Це демонстрація: запит не надіслано. Прийом звернень ще не підключено.';
+    status.classList.add('is-err');
   });
 
   /* ================= ДРЕБНІ ============ */
