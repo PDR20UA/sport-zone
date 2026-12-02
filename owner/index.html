@@ -80,6 +80,10 @@
           </div>
           <p class="stats-note">Показники для останніх завантажених замовлень (не більше 100).</p>
           <div class="list-heading"><div><p class="eyebrow small-eyebrow">СПИСОК ЗАМОВЛЕНЬ</p><h2>Останні замовлення</h2></div><span class="list-total" id="list-total"></span></div>
+          <div class="search-row">
+            <label class="sr-only" for="orders-search">Пошук замовлень</label>
+            <input id="orders-search" type="search" autocomplete="off" placeholder="Пошук: прізвище, телефон, місто, № замовлення">
+          </div>
           <div class="filter-scroll" role="group" aria-label="Фільтр за статусом">
             <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">Усі</button>
             <button type="button" class="filter" data-filter="new" aria-pressed="false">Нові</button>
@@ -102,6 +106,12 @@
             <section class="info-card"><div class="info-card-head"><span class="info-icon" aria-hidden="true">02</span><h2>Доставка та оплата</h2></div><dl id="delivery-fields" class="fields"></dl></section>
             <section class="info-card"><div class="info-card-head"><span class="info-icon" aria-hidden="true">03</span><h2>Товари</h2><span class="item-count" id="items-count"></span></div><div id="detail-items" class="detail-items"></div></section>
             <section class="info-card"><div class="info-card-head"><span class="info-icon" aria-hidden="true">04</span><h2>Коментар</h2></div><p class="comment" id="detail-comment"></p></section>
+            <div class="quick-actions">
+              <div class="quick-actions-head"><h2>Для відправлення</h2><button type="button" class="mini-action" id="copy-shipment">Скопіювати все замовлення</button></div>
+              <p class="action-state" id="copy-state" role="status" aria-live="polite" hidden></p>
+              <label class="sr-only" for="copy-fallback">Текст замовлення для ручного копіювання</label>
+              <textarea id="copy-fallback" class="copy-box" readonly hidden></textarea>
+            </div>
           </div>
           <aside class="status-card"><p class="eyebrow small-eyebrow">КЕРУВАННЯ</p><h2>Статус замовлення</h2><p>Оберіть новий статус та збережіть зміни.</p><form id="status-form"><label for="status-select">Статус</label><select id="status-select"><option value="new">Нове</option><option value="processing">В роботі</option><option value="done">Виконано</option><option value="cancelled">Скасовано</option></select><button class="button button-primary button-full" id="status-submit" type="submit"><span>Зберегти статус</span><span aria-hidden="true">↗</span></button></form><div class="inline-message" id="status-message" role="status" aria-live="polite" hidden></div></aside>
         </div>

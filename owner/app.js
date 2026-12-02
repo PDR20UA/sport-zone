@@ -3,7 +3,7 @@
 
   const $ = (id) => document.getElementById(id);
   const statusNames = { new: 'Нове', processing: 'В роботі', done: 'Виконано', cancelled: 'Скасовано' };
-  const state = { token: '', orders: [], loaded: false, filter: 'all', selectedId: null, epoch: 0, listVersion: 0, controllers: new Set(), expiryTimer: null, saving: false, needsRefresh: false };
+  const state = { token: '', orders: [], loaded: false, filter: 'all', query: '', selectedId: null, epoch: 0, listVersion: 0, controllers: new Set(), expiryTimer: null, saving: false, needsRefresh: false, scrollY: 0 };
 
   function getConfig() {
     const config = window.SPORTPAYK_CONFIG;
@@ -114,6 +114,7 @@
     state.orders = [];
     state.loaded = false;
     state.filter = 'all';
+    state.query = '';
     state.selectedId = null;
     state.saving = false;
     state.needsRefresh = false;
@@ -197,6 +198,23 @@
     });
   }
 
+  function matchesQuery(order, query) {
+    if (!query) return true;
+    const payload = objectOrEmpty(order.payload);
+    const customer = objectOrEmpty(payload.customer);
+    const delivery = objectOrEmpty(payload.delivery);
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    const parts = [order.id, statusLabel(order.status), customer.lastName, customer.firstName, customer.middleName, customer.phone, customer.email, delivery.city, delivery.type, delivery.dept, payload.payment];
+    for (const raw of items) { const item = objectOrEmpty(raw); parts.push(item.name, item.brand, item.id); }
+    const text = parts.map((part) => String(part === null || part === undefined ? '' : part)).join(' ').toLowerCase();
+    const digits = text.replace(/\D/g, ' ');
+    return query.split(/\s+/).filter(Boolean).every((term) => {
+      if (text.includes(term)) return true;
+      const numeric = term.replace(/\D/g, '');
+      return numeric.length >= 6 && digits.includes(numeric);
+    });
+  }
+
   function renderList() {
     if (!state.loaded) return;
     const orders = state.orders;
@@ -205,13 +223,17 @@
       $(`stat-${status}`).textContent = String(orders.filter((order) => order.status === status).length);
     }
     renderFilters();
-    const filtered = state.filter === 'all' ? orders : orders.filter((order) => order.status === state.filter);
+    let filtered = state.filter === 'all' ? orders : orders.filter((order) => order.status === state.filter);
+    if (state.query) filtered = filtered.filter((order) => matchesQuery(order, state.query));
     $('list-total').textContent = `Показано: ${filtered.length}`;
     $('summary').hidden = false;
     const list = $('orders-list');
     list.replaceChildren();
     if (!filtered.length) {
-      renderState(orders.length ? 'Нічого не знайдено' : 'Замовлень поки немає', orders.length ? 'За обраним статусом замовлень немає.' : 'Нові замовлення з’являться тут після оновлення списку.', false);
+      const empty = orders.length
+        ? (state.query ? `За пошуком «${state.query}» нічого не знайдено.` : 'За обраним статусом замовлень немає.')
+        : 'Нові замовлення з’являться тут після оновлення списку.';
+      renderState(orders.length ? 'Нічого не знайдено' : 'Замовлень поки немає', empty, false);
       return;
     }
     $('list-state').hidden = true;
@@ -265,10 +287,105 @@
     }
   }
 
-  function addField(container, label, value) {
+  function addField(container, label, value, href) {
     const field = element('div', 'field');
-    field.append(element('dt', '', label), element('dd', '', valueText(value)));
+    const dd = element('dd');
+    if (href) {
+      const link = element('a', 'field-link', valueText(value));
+      link.href = href;
+      dd.append(link);
+    } else {
+      dd.textContent = valueText(value);
+    }
+    field.append(element('dt', '', label), dd);
     container.append(field);
+  }
+
+  function phoneHref(value) {
+    const digits = String(value === null || value === undefined ? '' : value).replace(/\D/g, '');
+    if (digits.length < 10) return '';
+    const national = digits.startsWith('380') ? digits.slice(3) : digits.replace(/^0/, '');
+    return national.length >= 9 ? `tel:+380${national}` : '';
+  }
+
+  function clean(value) {
+    return String(value === null || value === undefined ? '' : value).trim();
+  }
+
+  function fullName(customer) {
+    return [customer.lastName, customer.firstName, customer.middleName].map(clean).filter(Boolean).join(' ');
+  }
+
+  function deliveryLines(order) {
+    const payload = objectOrEmpty(order.payload);
+    const delivery = objectOrEmpty(payload.delivery);
+    const lines = [`Доставка: ${valueText(delivery.type)}`, `Місто: ${valueText(delivery.city)}`];
+    if (clean(delivery.type) === 'адреса') {
+      lines.push(`Адреса: ${valueText(delivery.street)}, ${valueText(delivery.house)}${clean(delivery.flat) ? `, кв. ${clean(delivery.flat)}` : ''}`);
+    } else {
+      lines.push(`Відділення / поштомат: ${valueText(delivery.dept)}`);
+    }
+    lines.push(`Оплата: ${valueText(payload.payment)}`);
+    return lines;
+  }
+
+  function itemLines(order) {
+    const items = Array.isArray(objectOrEmpty(order.payload).items) ? objectOrEmpty(order.payload).items : [];
+    return items.map((raw, index) => {
+      const item = objectOrEmpty(raw);
+      const brand = clean(item.brand);
+      return `${index + 1}. ${brand ? `${brand} — ` : ''}${valueText(item.name)} (${valueText(item.size)}) × ${valueText(item.qty)}`;
+    });
+  }
+
+  function shipmentText(order) {
+    const payload = objectOrEmpty(order.payload);
+    const customer = objectOrEmpty(payload.customer);
+    const lines = [
+      `Замовлення № ${valueText(order.id)}`,
+      formatDate(order.created_at),
+      `Статус: ${statusLabel(order.status)}`,
+      '',
+      `Одержувач: ${fullName(customer) || 'не вказано'}`,
+      `Телефон: ${valueText(customer.phone)}`
+    ];
+    if (clean(customer.email)) lines.push(`Пошта: ${clean(customer.email)}`);
+    lines.push('', ...deliveryLines(order), '', 'Товари:', ...itemLines(order));
+    if (clean(payload.comment)) lines.push('', `Коментар: ${clean(payload.comment)}`);
+    return lines.join('\n');
+  }
+
+  function fallbackCopy(text) {
+    const area = element('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {
+      // Повертаємось до DOM-метода: у WebView на телефоні буфер часто недоступний.
+    }
+    return fallbackCopy(text);
+  }
+
+  function resetQuickActions() {
+    $('copy-state').textContent = '';
+    $('copy-state').hidden = true;
+    $('copy-fallback').value = '';
+    $('copy-fallback').hidden = true;
+    $('copy-shipment').disabled = true;
   }
 
   function renderDetail(order) {
@@ -280,7 +397,11 @@
     setBadge($('detail-badge'), order.status);
     const customerFields = $('customer-fields');
     customerFields.replaceChildren();
-    for (const [label, key] of [['Прізвище', 'lastName'], ['Ім’я', 'firstName'], ['По батькові', 'middleName'], ['Телефон', 'phone'], ['Електронна пошта', 'email']]) addField(customerFields, label, customer[key]);
+    addField(customerFields, 'Прізвище', customer.lastName);
+    addField(customerFields, 'Ім’я', customer.firstName);
+    addField(customerFields, 'По батькові', customer.middleName);
+    addField(customerFields, 'Телефон', customer.phone, phoneHref(customer.phone));
+    addField(customerFields, 'Електронна пошта', customer.email, clean(customer.email) ? `mailto:${clean(customer.email)}` : '');
     const deliveryFields = $('delivery-fields');
     deliveryFields.replaceChildren();
     for (const [label, key] of [['Спосіб доставки', 'type'], ['Місто', 'city'], ['Відділення / поштомат', 'dept'], ['Вулиця', 'street'], ['Будинок', 'house'], ['Квартира', 'flat']]) addField(deliveryFields, label, delivery[key]);
@@ -303,12 +424,15 @@
     $('status-select').value = Object.prototype.hasOwnProperty.call(statusNames, order.status) ? order.status : '';
     $('status-message').hidden = true;
     $('status-message').textContent = '';
+    resetQuickActions();
+    $('copy-shipment').disabled = false;
   }
 
   function openDetail(id) {
     const order = state.orders.find((row) => String(row.id) === id);
     if (!order || !state.token) return;
     state.selectedId = id;
+    state.scrollY = window.scrollY;
     renderDetail(order);
     setView('detail');
     window.scrollTo(0, 0);
@@ -394,6 +518,33 @@
   });
 
   $('refresh').addEventListener('click', loadOrders);
+
+  let searchTimer = null;
+  $('orders-search').addEventListener('input', (event) => {
+    const value = event.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.query = value.trim().toLowerCase();
+      renderList();
+    }, 200);
+  });
+
+  $('copy-shipment').addEventListener('click', async () => {
+    const order = state.orders.find((row) => String(row.id) === state.selectedId);
+    const box = $('copy-state');
+    const area = $('copy-fallback');
+    if (!order) {
+      box.textContent = 'Замовлення не вибрано.';
+      box.hidden = false;
+      return;
+    }
+    const text = shipmentText(order);
+    const copied = await copyText(text);
+    area.value = text;
+    area.hidden = copied;
+    box.textContent = copied ? 'Скопійовано — можна вставляти у форму «Нової Пошти».' : 'Буфер недоступний. Текст нижче можна виділити та скопіювати вручну.';
+    box.hidden = false;
+  });
   document.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => {
     state.filter = button.dataset.filter;
     renderList();
@@ -405,7 +556,8 @@
     for (const id of ['customer-fields', 'delivery-fields', 'detail-items']) $(id).replaceChildren();
     for (const id of ['detail-id', 'detail-date', 'detail-comment', 'items-count', 'detail-badge', 'status-message']) $(id).textContent = '';
     setView('dashboard');
-    if (state.needsRefresh) loadOrders();
+    resetQuickActions();
+    if (state.needsRefresh) loadOrders(); else window.scrollTo(0, state.scrollY);
     $('dashboard-title').focus({ preventScroll: true });
   });
 
