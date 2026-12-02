@@ -420,6 +420,26 @@
     return String(value === null || value === undefined ? '' : value).trim();
   }
 
+  function nationalPhone(value) {
+    return String(value === null || value === undefined ? '' : value).replace(/\D/g, '').replace(/^380/, '').replace(/^0/, '');
+  }
+
+  // The storefront makes the buyer type the number twice; the server stores only that result.
+  function phoneNote(order) {
+    const payload = objectOrEmpty(order.payload);
+    const parts = [];
+    const confirmed = payload.phoneConfirmed;
+    if (confirmed === true) parts.push('Покупець ввів номер двічі — випадкової помилки майже немає.');
+    if (confirmed === false) parts.push('Повторного введення номера не було — перевірте телефон.');
+    const digits = nationalPhone(objectOrEmpty(payload.customer).phone);
+    if (digits) {
+      const others = state.orders.filter((row) => String(row.id) !== String(order.id)
+        && nationalPhone(objectOrEmpty(objectOrEmpty(row.payload).customer).phone) === digits).length;
+      if (others) parts.push(`Інші замовлення з цим номером: ${others}.`);
+    }
+    return { text: parts.join(' '), warn: confirmed === false };
+  }
+
   function fullName(customer) {
     return [customer.lastName, customer.firstName, customer.middleName].map(clean).filter(Boolean).join(' ');
   }
@@ -510,6 +530,11 @@
     addField(customerFields, 'По батькові', customer.middleName);
     addField(customerFields, 'Телефон', customer.phone, phoneHref(customer.phone));
     addField(customerFields, 'Електронна пошта', customer.email, clean(customer.email) ? `mailto:${clean(customer.email)}` : '');
+    const note = $('phone-note');
+    const noteData = phoneNote(order);
+    note.textContent = noteData.text;
+    note.classList.toggle('is-warn', noteData.warn);
+    note.hidden = noteData.text === '';
     const deliveryFields = $('delivery-fields');
     deliveryFields.replaceChildren();
     for (const [label, key] of [['Спосіб доставки', 'type'], ['Місто', 'city'], ['Відділення / поштомат', 'dept'], ['Вулиця', 'street'], ['Будинок', 'house'], ['Квартира', 'flat']]) addField(deliveryFields, label, delivery[key]);

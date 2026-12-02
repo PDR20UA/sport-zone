@@ -22,6 +22,12 @@
 <meta name="twitter:description" content="Каталог спортивного харчування з фільтрами, пошуком і кошиком: реальні позиції від Optimum Nutrition, Myprotein, GymBeam та BiotechUSA.">
 <meta name="twitter:image" content="https://pdr20ua.github.io/sport-zone/assets/img/og-image-v2.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6b2c'/%3E%3Cpath d='M8 22V10h3l5 7V10h3v12h-3l-5-7v7H8Z' fill='%2312100f'/%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/img/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="СпортПайок">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -370,6 +376,15 @@
   </div>
 </footer>
 
+<!-- ВСТАНОВЛЕННЯ НА ГОЛОВНИЙ ЕКРАН -->
+<div class="install" id="installBar" hidden>
+  <p class="install__text"><strong>Відкривати сайт як застосунок?</strong> Іконка з'явиться на головному екрані телефону.</p>
+  <div class="install__actions">
+    <button type="button" class="btn btn--primary" id="installAdd">Додати</button>
+    <button type="button" class="btn btn--ghost" id="installDismiss">Не зараз</button>
+  </div>
+</div>
+
 <!-- PRODUCT MODAL -->
 <div class="modal" id="modal" hidden>
   <div class="modal__backdrop" data-close></div>
@@ -433,6 +448,11 @@
             <label for="cphone">Телефон отримувача</label>
             <input id="cphone" name="phone" type="tel" inputmode="tel" placeholder="+380 __ ___ __ __" maxlength="32" required>
             <p class="field__error">Вкажіть номер у форматі 0XXXXXXXXX або +380XXXXXXXXX.</p>
+          </div>
+          <div class="field">
+            <label for="phoneConfirm">Повторіть номер телефону</label>
+            <input id="phoneConfirm" name="phoneConfirm" type="tel" inputmode="tel" autocomplete="off" placeholder="Той самий номер ще раз" maxlength="32" required>
+            <p class="field__error">Номер не збігається з полем вище. Перевірте обидва.</p>
           </div>
           <div class="field">
             <label for="city">Населений пункт <span class="muted">(як у реєстрі Нової Пошти)</span></label>

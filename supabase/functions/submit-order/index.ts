@@ -164,6 +164,11 @@ function validName(value: string): boolean {
   return NAME.test(value) && NAME_LETTER.test(value);
 }
 
+// "0XXXXXXXXX" and "+380XXXXXXXXX" are the same subscriber number.
+function nationalPhone(value: string): string {
+  return value.replace(/\D/g, "").replace(/^380/, "").replace(/^0/, "");
+}
+
 function cleanOrder(value: unknown): RecordValue {
   const order = object(value);
   const customer = object(order.customer);
@@ -173,12 +178,18 @@ function cleanOrder(value: unknown): RecordValue {
   const lastName = text(customer.lastName, 80);
   const middleName = text(customer.middleName, 80, true);
   const phone = text(customer.phone, 32);
+  const phoneConfirm = text(customer.phoneConfirm, 32, true);
   const email = text(customer.email, 254, true);
   if (
     !validName(firstName) || !validName(lastName) || (middleName !== "" && !validName(middleName)) ||
     !/^(?:0\d{9}|\+?380\d{9})$/.test(phone.replace(/[\s()-]/g, "")) ||
     (email !== "" && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/u.test(email))
   ) throw new RequestError(400, "Invalid request");
+  // The repeated number is never stored: it only proves the buyer typed it twice.
+  if (phoneConfirm !== "" && nationalPhone(phoneConfirm) !== nationalPhone(phone)) {
+    throw new RequestError(400, "Invalid request");
+  }
+  const phoneConfirmed = phoneConfirm !== "" && nationalPhone(phoneConfirm) === nationalPhone(phone);
 
   const type = text(delivery.type, 20);
   const city = text(delivery.city, 100);
@@ -220,7 +231,7 @@ function cleanOrder(value: unknown): RecordValue {
       house: type === "адреса" ? house : "",
       flat: type === "адреса" ? flat : "",
     },
-    payment, comment, consent: true, consentVersion: "checkout-v1", items,
+    payment, comment, consent: true, consentVersion: "checkout-v1", phoneConfirmed, items,
   };
 }
 

@@ -154,6 +154,8 @@ input:focus, select:focus { border-color: var(--orange); outline: 2px solid rgba
 .detail-item h3 { margin: 0; overflow-wrap: anywhere; font-size: 14px; }
 .detail-item .fields { margin-top: 12px; }
 .empty-items, .comment { margin-top: 17px; color: #c8c7c8; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.phone-note { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.03); color: var(--muted); font-size: 12px; line-height: 1.5; }
+.phone-note.is-warn { border-color: rgba(235,195,145,.28); background: rgba(235,195,145,.07); color: #ebc391; }
 .status-card { position: sticky; top: 18px; }
 .status-card h2 { margin-top: 10px; }
 .status-card > p:not(.eyebrow) { margin-top: 8px; color: var(--muted); font-size: 12px; }

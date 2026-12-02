@@ -698,6 +698,8 @@
   $$('input[name="getType"]', checkout).forEach(r => r.addEventListener('change', () => { syncGetType(); clearIfValid(); }));
 
   const isPhone = v => /^(?:0\d{9}|\+?380\d{9})$/.test(v.replace(/[\s()-]/g, ''));
+  // 0XXXXXXXXX and +380XXXXXXXXX are the same subscriber number.
+  const nationalPhone = v => v.replace(/\D/g, '').replace(/^380/, '').replace(/^0/, '');
   const letters = v => /^[a-zA-Zа-яА-ЯіїєґІЇЄҐ'’\s-]{2,}$/.test(v.trim()) && /[a-zA-Zа-яА-ЯіїєґІЇЄҐ]/.test(v);
 
   const rules = {
@@ -705,6 +707,7 @@
     firstName: v => letters(v),
     middleName: v => !v.trim() || letters(v),
     phone: isPhone,
+    phoneConfirm: v => isPhone(v) && nationalPhone(v) === nationalPhone(cf.elements.phone.value),
     city: v => v.trim().length >= 2,
     dept: v => getType() === 'адреса' || /^\d{1,6}$/.test(v.trim()),
     street: v => getType() !== 'адреса' || v.trim().length >= 3,
@@ -729,6 +732,13 @@
 
   function clearIfValid() {
     Object.keys(rules).forEach(n => { const el = cf.elements[n]; if (el && rules[n](el.value, el)) setError(el, false); });
+  }
+
+  const phoneAgain = cf.elements.phoneConfirm;
+  if (phoneAgain) {
+    cf.elements.phone.addEventListener('input', () => {
+      if (phoneAgain.closest('.is-invalid')) setError(phoneAgain, !rules.phoneConfirm(phoneAgain.value));
+    });
   }
 
   cf.addEventListener('submit', async e => {
@@ -780,7 +790,7 @@
     const order = {
       customer: {
         firstName: value('firstName'), lastName: value('lastName'),
-        middleName: value('middleName'), phone: value('phone'), email: value('email')
+        middleName: value('middleName'), phone: value('phone'), phoneConfirm: value('phoneConfirm'), email: value('email')
       },
       delivery: {
         type: deliveryType, city: value('city'),
@@ -944,6 +954,40 @@
   } else {
     revealables.forEach(el => el.classList.add('is-in'));
   }
+
+  /* ================= ВСТАНОВЛЕННЯ НА ГОЛОВНИЙ ЕКРАН ================= */
+
+  let installRequest = null;
+  const installBar = $('#installBar');
+
+  // Без цього додаток не встановлюється, тому смуга лишається прихованою.
+  function installDismissed() {
+    try { return localStorage.getItem('sportpayk-install') === 'off'; } catch { return false; }
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installRequest = event;
+    if (!installDismissed()) installBar.hidden = false;
+  });
+
+  $('#installAdd').addEventListener('click', async () => {
+    if (!installRequest) return;
+    installRequest.prompt();
+    const choice = await installRequest.userChoice;
+    installRequest = null;
+    installBar.hidden = true;
+    if (choice && choice.outcome !== 'accepted') {
+      try { localStorage.setItem('sportpayk-install', 'off'); } catch {}
+    }
+  });
+
+  $('#installDismiss').addEventListener('click', () => {
+    try { localStorage.setItem('sportpayk-install', 'off'); } catch {}
+    installBar.hidden = true;
+  });
+
+  window.addEventListener('appinstalled', () => { installBar.hidden = true; });
 
   /* ================= СТАРТ ================= */
 
