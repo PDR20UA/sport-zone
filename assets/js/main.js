@@ -804,6 +804,7 @@
       consent: true,
       // Change this version together with the consent text and server validation.
       consentVersion: 'checkout-v1',
+      company: value('company'),
       items: cartItems().map(({ p, qty }) => ({ id: p.id, brand: p.brand, name: p.name, size: p.size, form: p.form, qty }))
     };
     const fingerprint = JSON.stringify(order);

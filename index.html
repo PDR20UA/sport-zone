@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>СпортПайок — каталог спортивного харчування</title>
 <meta name="description" content="Каталог спортивного харчування: протеїн, гейнери, креатин, амінокислоти, вітаміни, бари та аксесуари. Прийом замовлень ще не підключено.">
@@ -513,6 +514,12 @@
           <span>Погоджуюсь на обробку цих даних для оформлення та відправлення замовлення.</span>
         </label>
         <p class="field__error">Потрібна згода на обробку даних отримувача.</p>
+
+        <!-- Ловушка для ботів: люди цього поля не бачать і не заповнюють. -->
+        <div class="hp" aria-hidden="true">
+          <label for="ccompany">Назва фірми (залиште порожнім)</label>
+          <input id="ccompany" name="company" type="text" tabindex="-1" autocomplete="off" maxlength="40">
+        </div>
 
         <div class="checkout__summary" id="checkoutSummary"></div>
         <div id="checkoutCaptcha" hidden>

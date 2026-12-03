@@ -1,9 +1,12 @@
 // Deploy with: supabase functions deploy submit-order --no-verify-jwt
 // The browser may send a publishable apikey, but never a service role key.
-// Origin is not authentication. Without TURNSTILE_SECRET_KEY the only limits
-// are the origin allowlist, field validation and the shared database rate limit.
+// Origin is not authentication. Without TURNSTILE_SECRET_KEY the limits are the
+// origin allowlist, the per-client gate below, field validation and the shared
+// database rate limit.
 
 const MAX_BODY_BYTES = 16 * 1024;
+const POSTS_PER_MINUTE = 6;
+const CLIENT_KEYS_MAX = 4096;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NAME = /^[a-zA-Zа-яА-ЯіїєґІЇЄҐ'’\s-]{2,}$/u;
 const NAME_LETTER = /[a-zA-Zа-яА-ЯіїєґІЇЄҐ]/u;
@@ -109,7 +112,7 @@ function loadConfig(): Config {
   };
 }
 
-function response(status: number, error: string, origin?: string): Response {
+function response(status: number, error: string, origin?: string, retryAfter?: string): Response {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
@@ -117,6 +120,7 @@ function response(status: number, error: string, origin?: string): Response {
   });
   if (origin) headers.set("Access-Control-Allow-Origin", origin);
   if (status === 405) headers.set("Allow", "GET, POST, OPTIONS");
+  if (retryAfter) headers.set("Retry-After", retryAfter);
   return new Response(JSON.stringify({ error }), { status, headers });
 }
 
@@ -171,6 +175,11 @@ function nationalPhone(value: string): string {
 
 function cleanOrder(value: unknown): RecordValue {
   const order = object(value);
+  // Hidden form field a human never sees: any content means a bot or a
+  // hand-built request.
+  if (order.company !== undefined && (typeof order.company !== "string" || order.company.trim() !== "")) {
+    throw new RequestError(400, "Invalid request");
+  }
   const customer = object(order.customer);
   const delivery = object(order.delivery);
 
@@ -346,6 +355,53 @@ async function saveOrder(config: Config, requestId: string, payload: RecordValue
   }
 }
 
+// Per-client gate that runs before the body is parsed, so junk requests cost
+// almost nothing. Counters live inside this isolate only and reset on a cold
+// start, therefore the shared database cap stays the real backstop. Keys are
+// salted hashes: raw addresses are never kept anywhere.
+const clientSalt = crypto.getRandomValues(new Uint8Array(16));
+const clientHits = new Map<string, { windowStart: number; count: number }>();
+
+function clientIp(request: Request): string {
+  const direct = (request.headers.get("fly-client-ip") || "").trim();
+  if (direct) return direct;
+  // The proxy appends the real peer address last, so earlier values may be
+  // forged by the client and are ignored.
+  const chain = (request.headers.get("x-forwarded-for") || "").split(",");
+  for (let index = chain.length - 1; index >= 0; index -= 1) {
+    const candidate = chain[index].trim();
+    if (candidate) return candidate;
+  }
+  return "";
+}
+
+async function clientKey(request: Request): Promise<string> {
+  const ip = clientIp(request);
+  if (!ip) return "";
+  const bytes = new Uint8Array(clientSalt.length + ip.length);
+  bytes.set(clientSalt, 0);
+  bytes.set(new TextEncoder().encode(ip), clientSalt.length);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  let key = "";
+  for (let index = 0; index < 8; index += 1) key += digest[index].toString(16).padStart(2, "0");
+  return key;
+}
+
+function clientAllowed(key: string): boolean {
+  const now = Date.now();
+  const hit = clientHits.get(key);
+  if (!hit || now - hit.windowStart >= 60_000) {
+    // Bounded memory: an attacker who can rotate 4096 addresses has already
+    // outgrown any per-address limit.
+    if (clientHits.size >= CLIENT_KEYS_MAX) clientHits.clear();
+    clientHits.set(key, { windowStart: now, count: 1 });
+    return true;
+  }
+  if (hit.count >= POSTS_PER_MINUTE) return false;
+  hit.count += 1;
+  return true;
+}
+
 async function handle(request: Request): Promise<Response> {
   let origin: string;
   let config: Config;
@@ -359,6 +415,13 @@ async function handle(request: Request): Promise<Response> {
     config = loadConfig();
   } catch {
     return response(503, "Service unavailable", origin);
+  }
+
+  if (request.method === "POST") {
+    const key = await clientKey(request);
+    // Fails open when the platform gave no address: locking out real buyers is
+    // worse than one uncounted request.
+    if (key !== "" && !clientAllowed(key)) return response(429, "Too many requests", origin, "60");
   }
 
   if (request.method === "OPTIONS") {

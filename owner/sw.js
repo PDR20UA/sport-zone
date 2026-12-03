@@ -1,5 +1,5 @@
 /* Only the public, empty application shell is stored. API and configuration requests pass through untouched. */
-const CACHE_NAME = 'sportpayok-owner-ui-v9';
+const CACHE_NAME = 'sportpayok-owner-ui-v10';
 const SCOPE = new URL(self.registration.scope);
 const SHELL_FILES = ['./index.html', './styles.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const SHELL_URLS = SHELL_FILES.map((path) => new URL(path, SCOPE).href);

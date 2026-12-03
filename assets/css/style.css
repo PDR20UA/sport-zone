@@ -426,3 +426,7 @@ code{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:.86em
 .install__text strong{color:var(--txt)}
 .install__actions{display:flex;gap:10px;flex:none}
 .install__actions .btn{padding:10px 18px;font-size:.85rem}
+
+/* Ловушка для ботів у формі замовлення */
+.hp{position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
+.hp input{width:1px;height:1px;font-size:1px}
